@@ -127,7 +127,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
  #roster{min-height:0}
 }
 </style>
-<main><header><h1>墨線前哨 <small>INK FRONT / 11</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=11'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 12</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=12'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -762,7 +762,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=11&play=1&map='+chosen+'#'+id
+$('link').value=location.origin+location.pathname+'?v=12&play=1&map='+chosen+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1493,7 +1493,7 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=11&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=12&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -1504,23 +1504,195 @@ function apply(side,b){
  if(solo&&votes[0]||votes.every(Boolean)){g=game(g.map,g.level);votes=[false,false];sel=[];moving=placing=0}
  else if(live)order(g,side,b)
 }
+// Version 12: one ordered stream per connection. Full states are only sent
+// when a baseline is missing. Never store networking data on simulation objects.
+const protocol=12
+const fields12=['cd','x','y','a','hp','cool','wait','goal','max','last','cargo','mine','home','priority','off','repair','delivered','moveAt','kills','pass','period','taken','total']
+function slotsFor(world,ballot){
+ // Bind fixed-shape data once per match. No client-provided object paths.
+ const refs=[]
+ function slots(obj,keys=Object.keys(obj)){
+  for(const key of keys){
+   const v=obj[key]
+   if(v&&typeof v==='object')slots(v)
+   else refs.push([obj,key,v])
+  }
+ }
+ slots(world,['seq','cash','auto','mined','win','report'])
+ slots(ballot)
+ for(const o of world.ore)slots(o,['left'])
+ for(const f of world.flags)slots(f,['v'])
+ for(const l of world.labs)slots(l,['tier','lv'])
+ return refs
+}
+function sender(world,ballot){
+ return {world,refs:slotsFor(world,ballot),tick:world.tick,
+  units:new Map(world.units.map(u=>[u.id,{...u}])),
+  jobs:world.labs.map(l=>l.job),shots:new WeakSet(world.shots)}
+}
+function changes(state,n){
+ const g=state.world,dt=g.tick-state.tick
+ const packet={n,t:g.tick}
+ const values=[]
+ for(let i=0;i<state.refs.length;i++){
+  const ref=state.refs[i],value=ref[0][ref[1]]
+  if(value!==ref[2]){values.push(i,value);ref[2]=value}
+ }
+ if(values.length)packet.v=values
+ // Job timers and visual shot lifetimes are deterministic between updates.
+ for(let i=0;i<2;i++){
+  const job=g.labs[i].job
+  if(job!==state.jobs[i]){
+   state.jobs[i]=job
+   ;(packet.j||(packet.j=[])).push(i,job?{...job}:null)
+  }
+ }
+ const delta=[],seen=new Set()
+ for(const u of g.units){
+  seen.add(u.id)
+  const prev=state.units.get(u.id)
+  if(!prev){
+   state.units.set(u.id,{...u})
+   ;(packet.add||(packet.add=[])).push({...u})
+   continue
+  }
+  // One id, then a bit mask, then only the values selected by that mask.
+  const start=delta.length
+  let mask=0
+  for(let i=0;i<fields12.length;i++){
+   const key=fields12[i],value=u[key]
+   if(prev[key]===value)continue
+   if(!mask)delta.push(u.id,0)
+   mask|=1<<i;delta.push(value);prev[key]=value
+  }
+  if(mask)delta[start+1]=mask
+ }
+ if(delta.length)packet.u=delta
+ for(const id of state.units.keys())if(!seen.has(id)){
+  state.units.delete(id)
+  ;(packet.rm||(packet.rm=[])).push(id)
+ }
+ for(const s of g.shots)if(!state.shots.has(s)){
+  state.shots.add(s)
+  ;(packet.s||(packet.s=[])).push([s.x,s.y,s.X,s.Y,s.t,s.k,s.life])
+ }
+ state.tick=g.tick
+ return dt||Object.keys(packet).length>2?packet:null
+}
+function receiver(snapshot){
+ const {g,votes,n}=snapshot
+ return {g,votes,n,refs:slotsFor(g,votes),units:new Map(g.units.map(u=>[u.id,u]))}
+}
+function patchState(r,b){
+ if(!r||b.n!==r.n+1||!Number.isSafeInteger(b.t)||b.t<r.g.tick)return false
+ const g=r.g,dt=b.t-g.tick
+ if(b.v)for(let i=0;i<b.v.length;i+=2){
+  const ref=r.refs[b.v[i]]
+  if(!ref||i+1>=b.v.length)return false
+  ref[0][ref[1]]=b.v[i+1]
+ }
+ for(const l of g.labs)if(l.job)l.job.left-=dt
+ if(b.j)for(let i=0;i<b.j.length;i+=2)g.labs[b.j[i]].job=b.j[i+1]
+ if(b.rm){
+  for(const id of b.rm)if(!r.units.delete(id))return false
+  g.units=g.units.filter(u=>r.units.has(u.id))
+ }
+ if(b.add)for(const u of b.add){
+  if(r.units.has(u.id))return false
+  g.units.push(u);r.units.set(u.id,u)
+ }
+ if(b.u)for(let i=0;i<b.u.length;){
+  const u=r.units.get(b.u[i++]),mask=b.u[i++]
+  if(!u||!Number.isInteger(mask)||mask<=0||mask>=2**fields12.length)return false
+  for(let bit=0;bit<fields12.length;bit++)if(mask&(1<<bit)){
+   if(i>=b.u.length)return false
+   u[fields12[bit]]=b.u[i++]
+  }
+ }
+ if(dt&&g.shots.length)g.shots=g.shots.filter(s=>(s.life-=dt)>0)
+ if(b.s)for(const [x,y,X,Y,t,k,life] of b.s)g.shots.push({x,y,X,Y,t,k,life})
+ g.tick=b.t;r.n=b.n
+ return true
+}
+let tx=null,rx=null,sent=0,acked=0,epoch=0,waiting=false,heartbeat=0
+function snapshot(){
+ tx=sender(g,votes)
+ conn.send({version:protocol,n:++sent,epoch,g,votes})
+}
+function broadcast(){
+ // Compare with the last *sent* tick. When the link backs up, skip intermediate
+ // frames instead of dropping a delta that later frames would depend on.
+ if(!tx||tx.world!==g){
+  if(tx&&tx.world!==g)epoch++
+  snapshot();return
+ }
+ if(sent-acked>=4||conn.dataChannel?.bufferedAmount>65536)return
+ const b=changes(tx,sent+1)
+ if(b){sent=b.n;conn.send(b)}
+}
+function recover(){
+ if(waiting)return
+ waiting=true;rx=null;live=false;message='重新同步中…'
+ conn.send({sync:true})
+}
+function receive(b){
+ if(b.full){conn=null;stop('房間已滿');return}
+ if(b.pong){
+  if(!waiting&&rx&&b.pong>rx.n)recover()
+  return
+ }
+ if(b.g){
+  if(b.version!==protocol){
+   const ch=conn;conn=null;ch.close();stop('版本不同，請雙方重新整理');return
+  }
+  if(!Number.isSafeInteger(b.n)||b.n<=0||!Array.isArray(b.votes))return recover()
+  if(rx&&b.n<=rx.n)return
+  if(epoch!==b.epoch){
+   epoch=b.epoch;q=[];sel=[];moving=placing=0;lastTick=-1
+  }
+  rx=receiver(b);g=rx.g;votes=rx.votes;waiting=false;live=true
+ }else{
+  if(waiting||rx&&b.n<=rx.n)return
+  try{if(!patchState(rx,b))return recover()}catch{return recover()}
+ }
+ conn.send({ack:rx.n})
+ render()
+}
 function bind(ch){
- ch.on('error',()=>{if(conn===ch)stop('連線中斷，請重整')})
+ ch.on('error',()=>{if(conn===ch){conn=null;ch.close();stop('連線中斷，請重整')}})
  ch.on('close',()=>{if(conn===ch){conn=null;stop(guest?'已斷線，請重整':'等待朋友重新加入')}})
  ch.on('open',()=>{
- if(!guest&&conn&&conn.open){ch.send({full:true});setTimeout(()=>ch.close(),500);return}
- conn=ch;last=Date.now();live=true
+  if(!guest&&conn&&conn.open){ch.send({full:true});setTimeout(()=>ch.close(),500);return}
+  conn=ch;last=heartbeat=Date.now();live=!guest
+  tx=rx=null;sent=acked=epoch=0;waiting=false
+  if(!guest){snapshot();render()}
  })
  ch.on('data',b=>{
- if(ch!==conn||!b)return
- last=Date.now()
- if(guest){
- if(b.full){conn=null;stop('房間已滿');return}
- if(!b.g)return
- if(b.version!==10){stop("版本不同，請雙方重新整理");return}
- g=b.g;votes=b.votes;live=true;render()
- }else apply(1,b)
+  if(ch!==conn||!b)return
+  last=Date.now()
+  if(guest){receive(b);return}
+  if(Number.isSafeInteger(b.ack)&&b.ack>acked&&b.ack<=sent)acked=b.ack
+  if(b.sync){snapshot();return}
+  if(b.ping){ch.send({pong:sent});return}
+  if(b.cmd&&b.epoch===epoch)apply(1,b.cmd)
  })
+}
+function networkTick(){
+ if(!conn||!conn.open)return
+ const now=Date.now()
+ if(now-last>15000){
+  const ch=conn;conn=null;ch.close();stop(guest?'連線逾時，請重新加入':'連線逾時，等待對手重新加入');return
+ }
+ if(guest){
+  if(live&&q.length)conn.send({epoch,cmd:q.shift()})
+  if(now-heartbeat>=2000){heartbeat=now;conn.send(waiting?{sync:true}:{ping:true})}
+ }else if(live){
+  const running=g.win<0||q.length>0
+  if(running){apply(0,q.shift());step(g)}
+  const prev=sent
+  broadcast()
+  if(running||prev!==sent)render()
+ }
 }
 if(lobby){ /* Wait for the player to launch. */ }
 else if(solo){
@@ -1541,12 +1713,7 @@ else if(solo){
  peer.on('error',e=>{if(!live)stop(e.type==='peer-unavailable'?'房主不在線，請索取新連結':'連線失敗，請重整或更換網路')})
  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()})
  setTimeout(()=>{if(guest&&!live&&message==='連線中…')stop('連線逾時，請重整或更換網路')},18000)
- setInterval(()=>{
- if(!conn||!conn.open||!live)return
- if(Date.now()-last>15000){conn.close();stop('連線逾時，請重新加入');return}
- if(guest)conn.send(q.shift()||{})
- else{apply(0,q.shift());step(g);conn.send({g,votes,version:10});render()}
- },100)
+ setInterval(networkTick,100)
  }
  document.head.appendChild(lib)
 }
