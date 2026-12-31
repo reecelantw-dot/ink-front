@@ -13,13 +13,18 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 @media(max-width:800px){#dispatch button{padding:4px}#dispatch b{display:none}#inspect{display:block}aside button{margin:2px 0}}
 [hidden]{display:none!important}
 #brief{padding:10px 0}#brief h2{font-size:23px;margin:3px 0 8px}#brief button{border:1px solid #22263675;padding:12px 10px;margin:7px 0;font-size:16px}#brief b{color:#204ca8;margin:15px 0 6px;letter-spacing:2px}#brief em{font:13px sans-serif;margin-top:6px}#brief .picked{box-shadow:inset 4px 0 #204ca8;border-color:#204ca8;color:#204ca8;background:#204ca80b}#brief .levels{display:flex;gap:6px}#brief .levels button,#brief #launch,#brief #host{text-align:center}#brief #launch{background:#204ca8;color:#fff;padding:14px}#brief #host{border-color:#204ca8;color:#204ca8}#explain{line-height:1.6;min-height:44px;font-size:14px}#mapnote{font-size:14px;line-height:1.8}#tag{color:#204ca8;font-weight:bold}#build button,#buy button{line-height:1.15}#build em{line-height:1.25}#brief .levels button{width:100%}#brief button{width:100%}#brief button:hover{border-color:#204ca8}#brief #launch:hover{background:#193b7f}#field{position:relative} @media(min-width:801px){#field{position:sticky}}
-#dossier{position:fixed;z-index:999;pointer-events:none;width:min(338px,96vw);box-sizing:border-box;padding:12px 15px 13px 21px;border:2px solid #202837;border-radius:3px 9px 4px 7px/8px 3px 6px 4px;box-shadow:3px 3px #fffdf3,4px 4px #214b91,6px 8px 14px #17233a26;background:linear-gradient(90deg,transparent 12px,#bd32445e 12px 13px,transparent 13px),repeating-linear-gradient(#fffdf5 0 21px,#d9e1ea 21px 22px);color:#182335;font:14px/22px "Kaiti TC","DFKai-SB",system-ui;text-align:left}
-#dossier strong{font-size:20px;color:#164692;border-bottom:3px double;display:inline-block;transform:rotate(-2deg)}
-#dossier small{float:right;font-size:12px}
-#dossier section{gap:0;display:grid;grid-template-columns:1fr 1fr;margin:6px 0;border-block:1px dashed #536789}
-#dossier b{color:#174ba3}#dossier .risk{color:#ad2535}
+.inkCard{position:fixed;z-index:999;pointer-events:none;width:min(338px,96vw);box-sizing:border-box;padding:12px 15px 13px 21px;border:2px solid #202837;border-radius:3px 9px 4px 7px/8px 3px 6px 4px;box-shadow:3px 3px #fffdf3,4px 4px #214b91,6px 8px 14px #17233a26;background:linear-gradient(90deg,transparent 12px,#bd32445e 12px 13px,transparent 13px),repeating-linear-gradient(#fffdf5 0 21px,#d9e1ea 21px 22px);color:#182335;font:14px/22px "Kaiti TC","DFKai-SB",system-ui;text-align:left}
+.inkCard strong{font-size:20px;color:#164692;border-bottom:3px double;display:inline-block;transform:rotate(-2deg)}
+.inkCard small{float:right;font-size:12px}
+.inkCard section{gap:0;display:grid;grid-template-columns:1fr 1fr;margin:6px 0;border-block:1px dashed #536789}
+.inkCard b{color:#174ba3}.inkCard .risk{color:#ad2535}
+.inkCard.fieldNote{width:min(288px,96vw);padding:9px 12px 10px 21px;border-color:var(--pen);font-variant-numeric:tabular-nums}
+.fieldNote strong,.fieldNote small{color:var(--pen);font-weight:bold}
+.fieldNote .meter{height:7px;border:1px solid #272b39;border-radius:3px 1px 4px 2px;overflow:hidden;margin:2px 0 6px}
+.fieldNote .meter i{display:block;height:100%;background:repeating-linear-gradient(115deg,currentColor 0 2px,transparent 2px 3px)}
+.fieldNote span{float:right}
 </style>
-<main><header><h1>墨線前哨 <small>INK FRONT / 07</small></h1><span id="state">連線中…</span><nav><button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=7'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 08</small></h1><span id="state">連線中…</span><nav><button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=8'">重選戰場</button></nav></header>
 <section><div id="field"><canvas width=2040 height=1360></canvas><div id="mapnote"></div><div id="notice"></div>
 <div id="dispatch"><b>供電調度</b>　<span id="inspect">點選己方設施調整電力</span>
 <button id="toggle">斷電</button> <button id="boost">優先供電</button></div>
@@ -409,7 +414,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=7&play=1&map='+chosen+'#'+id
+$('link').value=location.origin+location.pathname+'?v=8&play=1&map='+chosen+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -624,6 +629,65 @@ function unit(u){
  }}
  c.restore();c.strokeStyle=ink;c.lineWidth=.8;c.strokeRect(-r,r+4,2*r,4);c.fillStyle=col;c.fillRect(-r,r+4,2*r*Math.max(0,u.hp/u.max),4);c.restore()
 }
+const fieldNote=document.createElement('div')
+fieldNote.className='inkCard fieldNote'
+fieldNote.setAttribute('role','tooltip')
+fieldNote.hidden=true
+document.body.appendChild(fieldNote)
+let mousePoint=null
+function underPointer(p){
+ let hit=null,best=Infinity
+ for(const u of g.units){
+  const d=dist(u,p),radius=base(u)?38*buildingScale:ship(u)?(u.k===16?33:25):air(u)?23:19
+  if(u.hp>0&&d<=radius&&d<=best){hit=u;best=d}
+ }
+ return hit
+}
+function fieldInfo(u){
+ const k=u.k,side=u.t,kind=base(u)?'建築':air(u)?'空軍':ship(u)?'海軍':k===4?'後勤':'陸軍'
+ const sec=n=>(Math.max(0,n||0)/10).toFixed(1)+' 秒'
+ const bar=(n,color)=>'<div class="meter"><i style="width:'+Math.min(100,Math.max(0,n*100))+'%;color:'+color+'"></i></div>'
+ let s='<small>'+(side===t?'我方':'敵方')+' · '+kind+'</small><strong>'+names[k]+'</strong>'
+ s+='<div><span>'+u.hp+' / '+u.max+'</span>生命值</div>'+bar(u.hp/u.max,u.hp*3<=u.max?colors[1]:'var(--pen)')
+ const blocked=u.wait?'施工中':!loadMW[k]?'':u.off?'已斷電':!power(g,side).live.has(u.id)?'電力不足':''
+ if(u.wait)s+='<div>施工 '+Math.floor(100*(1-u.wait/u.total))+'% · 剩 '+sec(u.wait)+'</div>'+bar(1-u.wait/u.total,ink)
+ else if(blocked)s+='<b class="risk">'+blocked+' · 暫停運作</b>'
+ if(damage[k]){
+  s+='<div>攻擊力 <b>'+damage[k]+'</b>　射程 <b>'+range[k]+'</b></div>'
+  s+='<div>攻擊 CD '+sec(delay[k])+' · '+(u.cd>0?'剩 '+sec(u.cd):blocked?'未啟用':'就緒')+'</div>'
+  if(army(u))s+='<div>移速 '+speed[k]*10+' / 秒 · '+({1:'壓制步兵',2:'奪點 ×3',3:'遠程攻城',11:'反裝甲、反潛',12:'攔截空軍',14:'防空、反潛',15:'獵殺航母',16:'遠程攻岸'})[k]+'</div>'
+ }else if(k===4)s+='<div>無武裝 · 移速 '+speed[k]*10+' / 秒</div>'+(u.cargo?'載礦返程':u.cd?'採礦剩 '+sec(30-u.cd):'前往礦區')
+ else if(k===5)s+=u.wait?'完工後供電 +4':'供電 +4'
+ if(cycles[k]||k===8){
+  const id=output(k),total=(cycles[k]||10)*10,left=u.wait?total:u.cool||0
+  s+='<div><span>'+Math.floor((total-left)*100/total)+'%</span>生產 · <b>'+names[id]+'</b></div>'+bar(1-left/total,colors[0])
+  s+='<div>生產 CD '+sec(total)+' · 剩 '+sec(left)+'</div>'
+  const manual=k===8||!g.auto[side],full=k===8?own(g,side,4).length>=3:g.units.filter(v=>v.t===side&&army(v)).length>=30
+  const reserve=manual?0:side&&g.bot?[500,300,180][g.level]:300
+  s+=u.wait?'完工後啟動':blocked?'冷卻暫停':left?'冷卻中':full?'已達單位上限':g.cash[side]<price[id]+reserve?'就緒 · 等待補給':manual?'就緒 · 手動採購':'就緒 · 等待增援'
+ }
+ return s
+}
+function inspectField(){
+ const u=mousePoint&&!placing&&!start&&!lobby&&underPointer(mousePoint)
+ if(!u){fieldNote.hidden=true;return}
+ const pen=colors[u.t],r=range[u.k]||0
+ c.save()
+ c.strokeStyle=pen;c.lineWidth=1.8
+ if(r){
+  c.globalAlpha=.76;c.setLineDash([9,5,2,5]);ring(u.x,u.y,r)
+  c.globalAlpha=.22;c.setLineDash([]);ring(u.x+.7,u.y-.5,r+1)
+ }
+ c.globalAlpha=1;c.setLineDash([6,3]);ring(u.x,u.y,base(u)?29:ship(u)?34:23)
+ c.restore()
+ const html=fieldInfo(u)
+ if(fieldNote.innerHTML!==html)fieldNote.innerHTML=html
+ fieldNote.style.setProperty('--pen',pen)
+ fieldNote.hidden=false
+ const w=fieldNote.offsetWidth,h=fieldNote.offsetHeight,x=mousePoint.clientX,y=mousePoint.clientY
+ fieldNote.style.left=Math.max(5,x+w+48<innerWidth?x+42:x-w-42)+'px'
+ fieldNote.style.top=Math.max(5,Math.min(innerHeight-h-8,y-h/2))+'px'
+}
 function draw(){
  terrain(g.map)
  c.drawImage(bg,0,0,1020,680)
@@ -642,9 +706,7 @@ function draw(){
  }
  label('ORE',-12,35,12);c.restore()
  }
- for(let u of g.units)if(u.k===9&&u.t===t&&cursor&&dist(u,cursor)<42){
- c.save();c.strokeStyle=colors[t];c.globalAlpha=.55;c.setLineDash([4,5]);ring(u.x,u.y,range[9]);c.restore()
- }
+ inspectField()
  g.units.filter(u=>!air(u)).forEach(unit)
  g.units.filter(air).forEach(unit)
  let selected=g.units.find(u=>u.id===sel[0])
@@ -677,8 +739,24 @@ function draw(){
 }
 function mine(){return g.units.filter(u=>u.t===t&&army(u))}
 function point(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*1020/r.width,y:(e.clientY-r.top)*680/r.height}}
-cv.onpointerdown=e=>{if(lobby)return;cv.setPointerCapture(e.pointerId);start=end=point(e)}
-cv.onpointermove=e=>{cursor=point(e);if((start||placing)&&g){end=cursor;draw()}}
+cv.onpointerdown=e=>{if(lobby)return;cv.setPointerCapture(e.pointerId);start=end=point(e);if(g)draw()}
+cv.onpointermove=e=>{
+ if(lobby||!g)return
+ cursor=point(e)
+ mousePoint=e.pointerType==='touch'?null:{...cursor,clientX:e.clientX,clientY:e.clientY}
+ if(start||placing)end=cursor
+ draw()
+}
+function leaveField(){
+ mousePoint=cursor=null
+ fieldNote.hidden=true
+ if(!lobby&&g)draw()
+}
+cv.onpointerleave=leaveField
+cv.onpointercancel=()=>{start=end=null;leaveField()}
+window.addEventListener('blur',leaveField)
+window.addEventListener('resize',leaveField)
+window.addEventListener('scroll',leaveField,true)
 cv.oncontextmenu=e=>e.preventDefault()
 cv.onpointerup=e=>{
  if(!start||!g)return
@@ -698,6 +776,7 @@ onkeydown=e=>{if(e.key==='Escape'){sel=[];placing=0;render()}}
 $('reset').onclick=()=>q.push({reset:true})
 const dossier=document.createElement('div')
 dossier.id='dossier'
+dossier.className='inkCard'
 dossier.hidden=true
 dossier.setAttribute('role','tooltip')
 document.body.appendChild(dossier)
@@ -816,7 +895,7 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=7&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=8&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
