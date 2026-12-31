@@ -13,8 +13,13 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 @media(max-width:800px){#dispatch button{padding:4px}#dispatch b{display:none}#inspect{display:block}aside button{margin:2px 0}}
 [hidden]{display:none!important}
 #brief{padding:10px 0}#brief h2{font-size:23px;margin:3px 0 8px}#brief button{border:1px solid #22263675;padding:12px 10px;margin:7px 0;font-size:16px}#brief b{color:#204ca8;margin:15px 0 6px;letter-spacing:2px}#brief em{font:13px sans-serif;margin-top:6px}#brief .picked{box-shadow:inset 4px 0 #204ca8;border-color:#204ca8;color:#204ca8;background:#204ca80b}#brief .levels{display:flex;gap:6px}#brief .levels button,#brief #launch,#brief #host{text-align:center}#brief #launch{background:#204ca8;color:#fff;padding:14px}#brief #host{border-color:#204ca8;color:#204ca8}#explain{line-height:1.6;min-height:44px;font-size:14px}#mapnote{font-size:14px;line-height:1.8}#tag{color:#204ca8;font-weight:bold}#build button,#buy button{line-height:1.15}#build em{line-height:1.25}#brief .levels button{width:100%}#brief button{width:100%}#brief button:hover{border-color:#204ca8}#brief #launch:hover{background:#193b7f}#field{position:relative} @media(min-width:801px){#field{position:sticky}}
+#dossier{position:fixed;z-index:999;pointer-events:none;width:min(338px,96vw);box-sizing:border-box;padding:12px 15px 13px 21px;border:2px solid #202837;border-radius:3px 9px 4px 7px/8px 3px 6px 4px;box-shadow:3px 3px #fffdf3,4px 4px #214b91,6px 8px 14px #17233a26;background:linear-gradient(90deg,transparent 12px,#bd32445e 12px 13px,transparent 13px),repeating-linear-gradient(#fffdf5 0 21px,#d9e1ea 21px 22px);color:#182335;font:14px/22px "Kaiti TC","DFKai-SB",system-ui;text-align:left}
+#dossier strong{font-size:20px;color:#164692;border-bottom:3px double;display:inline-block;transform:rotate(-2deg)}
+#dossier small{float:right;font-size:12px}
+#dossier section{gap:0;display:grid;grid-template-columns:1fr 1fr;margin:6px 0;border-block:1px dashed #536789}
+#dossier b{color:#174ba3}#dossier .risk{color:#ad2535}
 </style>
-<main><header><h1>墨線前哨 <small>INK FRONT / 06</small></h1><span id="state">連線中…</span><nav><button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=6'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 07</small></h1><span id="state">連線中…</span><nav><button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=7'">重選戰場</button></nav></header>
 <section><div id="field"><canvas width=2040 height=1360></canvas><div id="mapnote"></div><div id="notice"></div>
 <div id="dispatch"><b>供電調度</b>　<span id="inspect">點選己方設施調整電力</span>
 <button id="toggle">斷電</button> <button id="boost">優先供電</button></div>
@@ -34,8 +39,9 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 <script>
 const buildingScale=.7
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const health=[1400,125,55,220,180,440,360,530,440,390,510,145,110,580,275,170,405,450,410,480,640]
 function add(g,t,k,x,y){
- let hp=[1400,125,55,220,180,440,360,530,440,390,510,145,110,580,275,170,405,450,410,480,640][k]
+ let hp=health[k]
  g.units.push({id:++g.seq,t,k,x,y,hp,max:hp,a:t?Math.PI:0,cd:0})
 }
 const levels=['簡單','普通','困難']
@@ -165,7 +171,7 @@ const ship=u=>u.k>=14&&u.k<=16,army=u=>ground(u)||air(u)||ship(u),structure=k=>k
 const range=[155,125,92,202,0,0,0,0,0,176,0,148,136,0,165,143,270]
 const damage=[12,24,6,48,0,0,0,0,0,17,0,13,44,0,22,52,38]
 const delay=[9,12,5,26,0,0,0,0,0,8,0,7,27,0,11,21,30]
-const speed=[0,5,7,3,0,0,0,0,0,0,0,7,13,0,4,4.8,2.4]
+const speed=[0,5,7,3,3.8,0,0,0,0,0,0,7,13,0,4,4.8,2.4]
 // Rows are attackers, columns are target types. Zero means untargetable.
 function factor(u,v){
  if(v.k===15)return u.k===14?2:u.k===11?1.55:u.k===15?0.8:0
@@ -242,7 +248,7 @@ function haul(g,u){
  let lane=(own(g,u.t,4).indexOf(u)-1)*16
  u.a=Math.atan2(goal.y+lane-u.y,goal.x-u.x)
  if(Math.hypot(goal.x-u.x,goal.y+lane-u.y)>(u.cargo?42:12)){
- u.x+=3.8*Math.cos(u.a);u.y+=3.8*Math.sin(u.a)
+ u.x+=speed[4]*Math.cos(u.a);u.y+=speed[4]*Math.sin(u.a)
  }else if(u.cargo){
  g.cash[u.t]+=65;g.mined[u.t]+=65;u.cargo=false
  }else if(++u.cd>=30){u.cargo=true;u.cd=0}
@@ -403,7 +409,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=6&play=1&map='+chosen+'#'+id
+$('link').value=location.origin+location.pathname+'?v=7&play=1&map='+chosen+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -690,10 +696,56 @@ $('toggle').onclick=()=>q.push({power:sel[0]})
 $('boost').onclick=()=>q.push({power:sel[0],boost:true})
 onkeydown=e=>{if(e.key==='Escape'){sel=[];placing=0;render()}}
 $('reset').onclick=()=>q.push({reset:true})
+const dossier=document.createElement('div')
+dossier.id='dossier'
+dossier.hidden=true
+dossier.setAttribute('role','tooltip')
+document.body.appendChild(dossier)
+function unitSheet(k){
+ const site=structure(k)?k:need[k],id=cycles[site]?output(site):site===8?4:k
+ const note=site===5?'供電 +4 · 無武裝':site===8?'完工配車（全軍上限 3 輛）':site===9?'固定防禦 · 需供電':'生產 '+cycles[site]+' 秒 · $'+price[id]
+ let html='<small>'+note+'</small><strong>'+names[id]+'</strong>'
+ if(id!==site)html+='<div>'+names[site]+' · 建築生命值 '+health[site]+(id===2?' · 奪點 ×3':'')+'</div>'
+ const stats=[['生命值',health[id]],['攻擊力',damage[id]||'—'],['攻擊距離',range[id]||'—'],['移動速度',speed[id]?speed[id]*10+' / 秒':'固定'],['攻擊 CD',delay[id]?delay[id]/10+' 秒':'—'],['耗電',loadMW[site]]]
+ html+='<section>'+stats.map(([label,n])=>'<div>'+label+' <b>'+n+'</b></div>').join('')+'</section>'
+ if(!damage[id])return html+(id===4?'自動採礦，每趟帶回 $65。':'為基地供電，不生產兵種。')
+ const types=[1,2,3,11,12,14,15,16,9,0,13,4]
+ function row(label,incoming,test,risk){
+  const groups=new Map()
+  for(const target of types){
+   if(incoming&&!damage[target])continue
+   const n=incoming?factor({k:target},{k:id}):factor({k:id},{k:target})
+   if(!test(n))continue
+   if(!groups.has(n))groups.set(n,[])
+   groups.get(n).push(target===0?(incoming?'指揮部':'一般建築'):target===13?'各式船塢':names[target])
+  }
+  const list=Array.from(groups,([n,items])=>items.join('、')+(n?' ×'+n:''))
+  return list.length?'<div><b class="'+(risk?'risk':'')+'">'+label+'</b> '+list.join('；')+'</div>':''
+ }
+ return html+row('攻擊加成',false,n=>n>1)+row('傷害降低',false,n=>n>0&&n<1,true)+row('無法攻擊',false,n=>!n,true)+row('受到加成傷害',true,n=>n>1,true)
+}
+function hideSheet(){dossier.hidden=true}
+function showSheet(el,k){
+ dossier.innerHTML=unitSheet(k)
+ dossier.hidden=false
+ const r=el.getBoundingClientRect(),w=dossier.offsetWidth,h=dossier.offsetHeight
+ const edge=$('build').getBoundingClientRect().left
+ const left=edge>w+18?edge-w-12:Math.max(6,(innerWidth-w)/2)
+ const top=edge>w+18?r.top+(r.height-h)/2:r.top>h+12?r.top-h-8:r.bottom+8
+ dossier.style.left=left+'px'
+ dossier.style.top=Math.max(5,Math.min(top,innerHeight-h-8))+'px'
+}
+window.addEventListener('scroll',hideSheet,true)
+window.addEventListener('resize',hideSheet)
+window.addEventListener('blur',hideSheet)
+window.addEventListener('keydown',e=>{if(e.key==='Escape')hideSheet()})
 const buttons={}
 for(let k of [5,8,9,6,7,17,18,10,13,19,20,2,1,3,4,11,12,14,15,16]){
  let el=buttons[k]=document.createElement('button')
- el.title=cycles[k]?names[output(k)]+' · '+cycles[k]+' 秒 / '+loadMW[k]+' 電':names[k]
+ el.setAttribute('aria-describedby','dossier')
+ el.onpointerenter=e=>{if(e.pointerType!=='touch')showSheet(el,k)}
+ el.onfocus=e=>{if(el.matches(':focus-visible'))showSheet(el,k)}
+ el.onpointerleave=el.onblur=el.onpointerdown=hideSheet
  $(structure(k)?'build':'buy').appendChild(el)
  el.onclick=()=>{
  if(structure(k)){placing=placing===k?0:k;if(placing&&innerWidth<=800)document.getElementById('field').scrollIntoView()}
@@ -764,7 +816,7 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=6&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=7&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
