@@ -127,7 +127,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
  #roster{min-height:0}
 }
 </style>
-<main><header><h1>墨線前哨 <small>INK FRONT / 12</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=12'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 13</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=13'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -237,6 +237,22 @@ function mesh(g,sea){
  const fields=new Map(),queue=new Int32Array(cells.length)
  const links=new Int32Array(cells.length*8).fill(-1)
  for(const p of cells)p.links.forEach((v,i)=>links[8*p.n+i]=v.n)
+ const hops=new Map()
+ function hop(p,end,steps){
+  let table=hops.get(end.n)
+  if(!table){
+   if(hops.size>=36)hops.delete(hops.keys().next().value)
+   hops.set(end.n,table=new Map())
+  }
+  if(table.has(p.n))return table.get(p.n)
+  let next=null,score=Infinity
+  for(const n of p.links)if(steps[n.n]>=0&&steps[n.n]<steps[p.n]){
+   const cost=dist(n,end)+dist(n,p)*.2
+   if(cost<score){score=cost;next=n}
+  }
+  table.set(p.n,next)
+  return next
+ }
  function field(end){
  if(fields.has(end.n))return fields.get(end.n)
  let steps=new Int16Array(cells.length).fill(-1),length=1
@@ -252,7 +268,7 @@ function mesh(g,sea){
  if(fields.size>=36)fields.delete(fields.keys().next().value)
  fields.set(end.n,steps);return steps
  }
- let nav={size,nearest,field};grids.set(key,nav);return nav
+ let nav={size,nearest,field,hop};grids.set(key,nav);return nav
 }
 function clearLine(map,sea,a,b){
  if(sea)return map.isles.every(o=>{
@@ -261,6 +277,9 @@ function clearLine(map,sea,a,b){
  let f=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)))
  return (x+f*dx)**2+(y+f*dy)**2>=1
  })
+ // An island and each bridge capsule are convex. Only sample crossings.
+ for(const o of map.isles)if(oval(o,a,4.5)<=1&&oval(o,b,4.5)<=1)return true
+ for(const r of map.roads)if(onRoad(r,a,14.5)&&onRoad(r,b,14.5))return true
  let steps=Math.ceil(dist(a,b)/.75)
  for(let i=1;i<=steps;i++){
  let p={x:a.x+(b.x-a.x)*i/steps,y:a.y+(b.y-a.y)*i/steps}
@@ -273,11 +292,7 @@ function route(g,u,target){
  if(dist(u,end)<100&&clearLine(maps[g.map],sea,u,end))return end
  let steps=nav.field(end),path=[],p=at
  for(let j=0;j<9&&p!==end;j++){
- let next=null,score=Infinity
- for(let n of p.links)if(steps[n.n]>=0&&steps[n.n]<steps[p.n]){
- let cost=dist(n,end)+dist(n,p)*.2
- if(cost<score){score=cost;next=n}
- }
+ const next=nav.hop(p,end,steps)
  if(!next)break
  p=next
  path.push(p)
@@ -285,17 +300,25 @@ function route(g,u,target){
  for(let i=path.length-1;i>=0;i--)if(clearLine(maps[g.map],sea,u,path[i]))return path[i]
  return at
 }
+const assignments=new WeakMap()
+function assignGoal(g,u,id){
+ const counts=assignments.get(g)[u.t]
+ if(u.goal>=0)counts[u.goal]--
+ if(id>=0)counts[id]++
+ u.goal=id
+}
 function objective(g,u,flags){
  let nav=mesh(g,ship(u)),at=nav.nearest(u),best=null,cost=Infinity
  for(let f of flags){
  let end=nav.nearest(f,at.region)
  if(dist(end,f)>48)continue
  let walk=nav.field(end)[at.n]*nav.size
- let crowd=g.units.filter(a=>a.t===u.t&&a!==u&&a.goal===g.flags.indexOf(f)).length
+ const id=g.flags.indexOf(f)
+ let crowd=assignments.get(g)[u.t][id]-Number(u.goal===id)
  let score=walk+crowd*78-(u.goal===g.flags.indexOf(f)?90:0)
  if(score<cost){best=f;cost=score}
  }
- u.goal=g.flags.indexOf(best)
+ assignGoal(g,u,g.flags.indexOf(best))
  return best
 }
 const oreCap=5000,oreRegen=3,loadSize=65
@@ -631,7 +654,7 @@ function mission(g,u,foes){
  return null
  }
  }
- u.goal=-1
+ assignGoal(g,u,-1)
  if(ship(u)){
  let fleet=nearest(foes.filter(ship))
  if(fleet)return fleet
@@ -661,6 +684,9 @@ function step(g){
    g.cash[t]+=3+income;g.report[t].points+=income
   }
  }
+ const counts=[new Int32Array(g.flags.length),new Int32Array(g.flags.length)]
+ for(const a of g.units)if(a.goal>=0)counts[a.t][a.goal]++
+ assignments.set(g,counts)
  const depots=[null,null]
  for(let u of g.units){
  if(u.hp<=0)continue
@@ -762,7 +788,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=12&play=1&map='+chosen+'#'+id
+$('link').value=location.origin+location.pathname+'?v=13&play=1&map='+chosen+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -827,19 +853,19 @@ function terrain(index){
 }
 // Rasterize only the invariant pen strokes. Turret aim, health and labels stay live.
 const stamps=new Map()
-function stamp(key,paint){
+function stamp(key,paint,r=72){
  let tile=stamps.get(key)
  if(!tile){
   const dest=c
-  tile=document.createElement('canvas');tile.width=tile.height=288
+  tile=document.createElement('canvas');tile.width=tile.height=r*4
   try{
-   c=tile.getContext('2d');c.scale(2,2);c.translate(72,72)
+   c=tile.getContext('2d');c.scale(2,2);c.translate(r,r)
    c.lineJoin=c.lineCap='round';c.lineWidth=dest.lineWidth;c.strokeStyle=dest.strokeStyle
    paint()
   }finally{c=dest}
   stamps.set(key,tile)
  }
- c.drawImage(tile,-72,-72,144,144)
+ c.drawImage(tile,-r,-r,r*2,r*2)
 }
 function facilityArt(u){
  box(-32,-20,64,43)
@@ -942,6 +968,7 @@ function aircraft(u){
  c.setLineDash([])
  }
  c.save();c.rotate(u.a)
+ stamp('air'+u.t+':'+u.k+':'+Number(!!u.pass),()=>{
  function shape(...a){c.beginPath();for(let j=0;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath();c.fillStyle=paper;c.fill();c.stroke()}
  for(let pass=0;pass<2;pass++){
  if(pass){c.translate(.85,-.65);c.globalAlpha=.36}
@@ -949,15 +976,24 @@ function aircraft(u){
  shape(-25,-1,-10,-3,-5,-7,9,-6,17,-2,17,2,9,6,-5,7,-10,3,-25,1)
  line(8,-5,12,0,8,5);line(-22,-6,-22,6);ring(-22,0,3)
  for(let j of [-1,1]){line(-4,j*6,-7,j*13,2,j*13,6,j*6);line(-6,j*11,5,j*11)}
- c.save();c.rotate(g.tick*.57+u.id);ring(0,0,3)
- for(let j=0;j<4;j++){c.rotate(Math.PI/2);line(3,0,21,1,20,3,6,1)}
- c.restore()
+
  }else{
  shape(26,0,10,-4,4,-5,-10,-21,-15,-21,-11,-6,-17,-5,-23,-11,-25,-11,-23,0,-25,11,-23,11,-17,5,-11,6,-15,21,-10,21,4,5,10,4)
  line(-20,0,17,0);line(5,-3,14,0,5,3,1,0,5,-3)
  for(let j of [-1,1]){line(-13,j*14,-5,j*14);line(-16,j*3,-9,j*3,-3,j*8)}
  if(u.pass){line(-26,-3,-39,-2);line(-26,3,-35,3)}
  }
+ }
+ },42)
+ if(u.k===11){
+  c.rotate(g.tick*.57+u.id)
+  stamp('rotor'+u.t,()=>{
+   for(let pass=0;pass<2;pass++){
+    if(pass){c.translate(.8,-.65);c.globalAlpha=.36}
+    ring(0,0,3)
+    for(let j=0;j<4;j++){c.rotate(Math.PI/2);line(3,0,21,1,20,3,6,1)}
+   }
+  },25)
  }
  c.restore();c.fillStyle=col;c.fillRect(-16,25,32*u.hp/u.max,3);c.restore()
 }
@@ -990,7 +1026,7 @@ function vessel(u){
  c.strokeStyle=col;c.lineWidth=1.45
  if(sel.includes(u.id)){c.setLineDash([4,3]);ring(0,0,L+4);c.setLineDash([])}
  c.save();c.rotate(u.a)
- stamp('s'+u.t+':'+u.k,()=>shipArt(u,L))
+ stamp('s'+u.t+':'+u.k,()=>shipArt(u,L),56)
  c.restore();c.fillStyle=col;c.fillRect(-18,28,36*u.hp/u.max,3)
  label(['DD','SS','CV'][u.k-14],-7,-26,10);c.restore()
 }
@@ -1002,7 +1038,7 @@ function unit(u){
  c.strokeStyle=col;c.lineWidth=1.8
  if(sel.includes(u.id)){c.setLineDash([6,3]);ring(0,0,22);if(u.dest)line(0,0,u.dest.x-u.x,u.dest.y-u.y);c.setLineDash([])}
  c.save();if(u.k)c.rotate(u.a)
- stamp('g'+u.t+':'+u.k,()=>groundArt(u))
+ stamp('g'+u.t+':'+u.k,()=>groundArt(u),u.k?34:72)
  c.restore();c.strokeStyle=ink;c.lineWidth=.8;c.strokeRect(-r,r+4,2*r,4);c.fillStyle=col;c.fillRect(-r,r+4,2*r*Math.max(0,u.hp/u.max),4);c.restore()
 }
 const fieldNote=document.createElement('div')
@@ -1110,7 +1146,7 @@ function setText(id,value){
 const mobile=$('motion').getContext('2d')
 mobile.scale(1.5,1.5);mobile.lineJoin=mobile.lineCap='round'
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
-let lastTick=-1,previous=new Map(),motionFrame=0,slowUntil=0
+let nextPaint=0,lastTick=-1,previous=new Map(),motionFrame=0
 function updateMotion(){
  const actors=[],planes=[],next=new Map()
  for(const u of g.units){
@@ -1123,22 +1159,20 @@ function updateMotion(){
  }
  actors.push(...planes)
  const begin=performance.now()
- const smooth=g.tick===lastTick+1&&!paused&&live&&g.win<0&&!lobby&&!reducedMotion.matches&&begin>=slowUntil
+ const smooth=g.tick===lastTick+1&&!paused&&live&&g.win<0&&!lobby&&!reducedMotion.matches
  previous=next;lastTick=g.tick
  if(motionFrame)cancelAnimationFrame(motionFrame)
- let last=-100
+ if(!smooth){motionFrame=0;paintMotion(actors,1);return}
+ // One motion pass per display frame, even when a network tick arrives mid-frame.
  function frame(now){
-  const elapsed=now-begin
-  const alpha=smooth?Math.min(1,Math.max(0,elapsed/80)):1
-  if(elapsed-last>=28||alpha===1){
-   const start=performance.now()
+  const alpha=Math.min(1,Math.max(0,(now-begin)/100))
+  if(now>=nextPaint-1||alpha===1){
    paintMotion(actors,alpha)
-   if(performance.now()-start>10||elapsed>125)slowUntil=now+3000
-   last=elapsed
+   nextPaint=Math.max(nextPaint+1000/60,now+1000/60-4)
   }
   motionFrame=alpha<1?requestAnimationFrame(frame):0
  }
- frame(begin)
+ motionFrame=requestAnimationFrame(frame)
 }
 function paintMotion(actors,alpha){
  try{
@@ -1161,7 +1195,14 @@ function paintMotion(actors,alpha){
 
  }finally{c=board}
 }
+let boardKey=''
 function draw(){
+ // Ignore mobile positions unless infantry change the capture marker.
+ const staticKey=JSON.stringify([g.map,sel[0],g.flags.map(f=>f.v),g.ore.map(o=>o.left),
+ g.units.filter(base).map(u=>[u.id,u.k,u.t,u.x,u.y,u.hp,u.max,u.wait,u.total,u.repair,u.off,u.priority,Math.ceil(u.cool/10),u.k===9?u.a:0]),
+ g.flags.map(f=>f.sea?0:g.units.reduce((mask,u)=>u.k===2&&dist(u,f)<59?mask|(1<<u.t):mask,0))])
+ if(boardKey!==staticKey){
+ boardKey=staticKey
  terrain(g.map)
  c.drawImage(bg,0,0,1020,680)
  g.flags.forEach((f,i)=>{c.strokeStyle=f.v?colors[+(f.v<0)]:ink;c.lineWidth=1.5;c.setLineDash([5,5]);ring(f.x,f.y,59);c.setLineDash([]);box(f.x-16,f.y-16,32,32);label('ABCDE'[i],f.x-7,f.y+8,24);c.lineWidth=4;c.beginPath();c.arc(f.x,f.y,52,-1.57,-1.57+Math.abs(f.v)*Math.PI/15);c.stroke()})
@@ -1193,6 +1234,7 @@ function draw(){
  let grid=power(g,side)
  for(let v of grid.list)if(!grid.live.has(v.id)){
  c.save();c.strokeStyle=ink;c.translate(v.x,v.y);c.scale(buildingScale,buildingScale);box(-16,-22,32,18);label(v.off?'OFF':'!',-(v.off?11:4),-8,13);c.restore()
+ }
  }
  }
  updateMotion()
@@ -1493,7 +1535,7 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=12&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=13&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
