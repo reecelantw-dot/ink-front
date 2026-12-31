@@ -6,21 +6,23 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 @media(max-width:800px){#field{position:relative}aside button{width:100%}h1{font-size:20px}header button{padding:6px}main{padding:8px}}
 @media(min-width:801px){main{max-width:min(1380px,calc(142vh + 90px))}aside{font-size:14px}#field{top:8px}aside b{margin-top:6px}aside button{padding:6px}}
 @media(min-width:801px) and (max-height:800px){aside button{padding:4px}aside b{margin:4px 0}#help{min-height:40px;font-size:13px}em{margin-top:1px}}
+.groups{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:4px}.groups button{text-align:center}aside button{padding:5px 6px;margin:2px 0}#notice{padding:6px 0}#notice, #help{line-height:1.45}#buy button,#build button{font-size:14px}
+@media(min-width:801px) and (max-height:820px){aside button{padding:3px 5px}#buy button,#build button{font-size:13px}aside em{font-size:11px}#stats,#count{font-size:12px}}
 </style>
-<main><header><h1>墨線前哨 <small>INK FRONT / 02</small></h1><span id="state">連線中…</span><nav><button id="solo" onclick="location.href=location.pathname+'?solo=1'">單人對戰 AI</button> <button id="pause">暫停</button> <button onclick="location.href=location.pathname">雙人開房</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 03</small></h1><span id="state">連線中…</span><nav><button id="solo" onclick="location.href=location.pathname+'?solo=1&v=3'">單人對戰 AI</button> <button id="pause">暫停</button> <button onclick="location.href=location.pathname+'?v=3'">雙人開房</button></nav></header>
 <section><div id="field"><canvas width=2040 height=1360></canvas><div id="notice"></div></div><aside>
 <div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
 <b>01 / 後勤</b><strong id="cash"></strong><span id="power"></span>
 <div id="stats"></div><div id="help"></div>
 <b>02 / 基地建設</b><div id="build"></div>
 <b>03 / 生產部隊</b><div id="buy"></div>
-<button id="all">全選作戰部隊</button><span id="count"></span>
+<div class="groups"><button id="all">全軍</button><button id="land">陸軍</button><button id="wing">全選空軍</button></div><span id="count"></span>
 <button id="reset" style="display:none">再戰一局</button>
 </aside></section><footer>左鍵點選或拖曳框選　／　點空地移動　／　點敵軍攻擊　／　Esc 取消 <b>FIELD NOTES　┊　1 vs 1</b></footer></main>
 <script>
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 function add(g,t,k,x,y){
- let hp=[1400,125,55,220,180,440,360,530,440][k]
+ let hp=[1400,125,55,220,180,440,360,530,440,390,510,145,110][k]
  g.units.push({id:++g.seq,t,k,x,y,hp,max:hp,a:t?Math.PI:0,cd:0})
 }
 function game(){
@@ -32,15 +34,21 @@ function game(){
  }
  return g
 }
-const names=['指揮部','戰車','步兵','自走砲','採礦車','發電廠','兵營','戰車工廠','精煉廠']
-const price=[0,110,55,165,95,150,120,280,230],need=[0,7,6,7,8],loadMW=[0,0,0,0,0,0,1,2,1]
-const army=u=>u.k>0&&u.k<4,base=u=>!u.k||u.k>=5
+const names=['指揮部','戰車','步兵','自走砲','採礦車','發電廠','兵營','戰車工廠','精煉廠','防禦砲塔','機場','武裝直升機','戰鬥機']
+const price=[0,110,55,165,95,150,120,280,230,160,310,175,210],need=[0,7,6,7,8,0,0,0,0,0,0,10,10],loadMW=[0,0,0,0,0,0,1,2,1,1,2,0,0]
+const air=u=>u.k===11||u.k===12,ground=u=>u.k>0&&u.k<4
+const army=u=>ground(u)||air(u),structure=k=>k>=5&&k<=10,base=u=>!u.k||structure(u.k)
+const range=[155,125,92,202,0,0,0,0,0,176,0,148,136]
+const damage=[12,24,6,48,0,0,0,0,0,17,0,13,44]
+const delay=[9,12,5,26,0,0,0,0,0,8,0,7,27]
+const speed=[0,5,7,3,0,0,0,0,0,0,0,7,13]
+const canHit=(u,v)=>!air(v)||![1,3].includes(u.k)
 function own(g,t,k){return g.units.filter(u=>u.t===t&&u.k===k&&u.hp>0)}
 function power(g,t){let cap=own(g,t,5).filter(u=>!u.wait).length*4,used=g.units.reduce((n,u)=>n+(u.t===t?loadMW[u.k]:0),0);return {cap,used,ok:cap>=used}}
 function reason(g,t,k){
  let p=power(g,t)
- if(k>=5){
- if(own(g,t,k).length>=(k===5?2:1))return '已達上限'
+ if(structure(k)){
+ if(own(g,t,k).length>=(k===5?3:k===9?4:1))return '已達上限'
  if(k!==5&&p.used+loadMW[k]>p.cap)return '需要電力'
  }else{
  if(!own(g,t,need[k]).some(u=>!u.wait))return '需'+names[need[k]]
@@ -68,20 +76,29 @@ function haul(g,u){
 }
 function ai(g){
  g.bot=true;if(g.tick%20)return
- let plan=[[5,934,190],[8,795,473],[6,940,485],[7,797,275]]
- let missing=plan.find(([k])=>!own(g,1,k).length)
- if(missing){let [build,x,y]=missing;order(g,1,{build,x,y})}
- else if(!own(g,1,4).length)order(g,1,{build:4})
- else if(g.tick%100===0)order(g,1,{build:[2,1,2,3][g.tick/100%4]})
- let troops=g.units.filter(u=>u.t===1&&army(u))
+ let plan=[[5,940,150],[8,795,473],[6,940,485],[9,730,360],[5,842,181],[10,760,260],[7,965,258]]
+ let missing=plan.find(([k,x,y])=>!own(g,1,k).some(u=>u.x===x&&u.y===y))
+ const buy=build=>order(g,1,{build})
+ if(own(g,1,8).some(u=>!u.wait)&&own(g,1,4).length<2&&power(g,1).ok)buy(4)
+ else if(missing){let [build,x,y]=missing;order(g,1,{build,x,y})}
+ else if(!own(g,1,11).length)buy(11)
+ else if(!own(g,1,12).length)buy(12)
+ else if(g.tick%100===0)buy([2,1,3,11,2,12][g.tick/100%6])
+ let troops=g.units.filter(u=>u.t===1&&ground(u)),wing=g.units.filter(u=>u.t===1&&air(u))
  let h=own(g,1,0)[0],intruder=g.units.find(u=>!u.t&&army(u)&&dist(u,h)<285)
- if(intruder){order(g,1,{ids:troops.map(u=>u.id),x:intruder.x,y:intruder.y,target:intruder.id});return}
+ let foe=g.units.filter(u=>!u.t&&u.hp>0)
+ for(let u of wing){
+ let priority=u.k===12?[11,12,4,9,0]:[4,5,9,7,0]
+ let target=intruder||priority.map(k=>foe.find(v=>v.k===k)).find(Boolean)
+ if(target&&target.id!==u.target&&(intruder||g.tick>=500))order(g,1,{ids:[u.id],x:target.x,y:target.y,target:target.id})
+ }
+ if(intruder&&!air(intruder)){order(g,1,{ids:troops.map(u=>u.id),x:intruder.x,y:intruder.y,target:intruder.id});return}
  if(g.tick===200||g.tick%600===0){
  let f=g.flags[(Math.floor(g.tick/600)+1)%3]
  order(g,1,{ids:troops.slice(-2).map(u=>u.id),x:f.x,y:f.y})
  }
  if(g.tick>=500&&g.tick%300===0){
- let target=g.units.find(u=>!u.t&&army(u)&&u.x>175)||own(g,0,0)[0]
+ let target=g.units.find(u=>!u.t&&ground(u)&&u.x>175)||own(g,0,0)[0]
  let team=troops.filter(u=>!u.target)
  if(team.length>=3)order(g,1,{ids:team.map(u=>u.id),x:target.x,y:target.y,target:target.id})
  }
@@ -91,26 +108,28 @@ function order(g,t,b){
  let h=g.units.find(u=>u.t===t&&!u.k)
  if(!h)return
  let k=b.build
- if(Number.isInteger(k)&&k>=1&&k<=8&&!reason(g,t,k)){
- if(k>=5){
+ if(Number.isInteger(k)&&k>=1&&k<=12&&!reason(g,t,k)){
+ if(structure(k)){
  if(!valid(g,t,b))return
  add(g,t,k,b.x,b.y)
- let v=g.units[g.units.length-1];v.wait=v.total=k===7?60:35
+ let v=g.units[g.units.length-1];v.wait=v.total=k===7||k===10?60:35
  }else{
  let f=own(g,t,need[k])[0]
- add(g,t,k,f.x+(t?-1:1)*52,f.y)
+ add(g,t,k,Math.max(25,Math.min(995,f.x+(t?-1:1)*52)),f.y)
  }
  g.cash[t]-=price[k];return
  }
  if(!Array.isArray(b.ids)||!Number.isFinite(b.x)||!Number.isFinite(b.y))return
  let a=g.units.filter(u=>u.t===t&&army(u)&&b.ids.includes(u.id)),n=Math.ceil(Math.sqrt(a.length))
- a.forEach((u,i)=>{u.target=b.target;u.dest={x:Math.max(22,Math.min(998,b.x+32*(i%n-(n-1)/2))),y:Math.max(24,Math.min(656,b.y+32*(Math.floor(i/n)-(n-1)/2)))}})
+ let eTarget=g.units.find(v=>v.id===b.target&&v.t!==t)
+ a=a.filter(u=>!eTarget||canHit(u,eTarget))
+ a.forEach((u,i)=>{u.target=eTarget&&canHit(u,eTarget)?eTarget.id:null;u.pass=0;u.dest={x:Math.max(22,Math.min(998,b.x+32*(i%n-(n-1)/2))),y:Math.max(24,Math.min(656,b.y+32*(Math.floor(i/n)-(n-1)/2)))}})
 }
 function step(g){
  if(g.win>=0)return
  g.tick++;g.shots=g.shots.filter(s=>--s.life)
  for(let f of g.flags){
- let a=g.units.filter(u=>army(u)&&dist(u,f)<59),v=+a.some(u=>!u.t)-a.some(u=>u.t)
+ let a=g.units.filter(u=>ground(u)&&dist(u,f)<59),v=+a.some(u=>!u.t)-a.some(u=>u.t)
  f.v=Math.max(-30,Math.min(30,f.v+v))
  }
  if(g.tick%10===0)for(let t of [0,1])g.cash[t]+=3+5*g.flags.filter(f=>f.v===(t?-30:30)).length
@@ -121,30 +140,36 @@ function step(g){
  u.delivered=true
  if(own(g,u.t,4).length<3)add(g,u.t,4,u.x+(u.t?-1:1)*46,u.y)
  }
- if(u.k>=5)continue
+ if(structure(u.k)&&(u.k!==9||u.wait||!power(g,u.t).ok))continue
  if(u.k===4){haul(g,u);continue}
  u.cd--
- let e=g.units.filter(v=>v.t!==u.t&&v.hp>0),p=e.find(v=>v.id===u.target)
+ let e=g.units.filter(v=>v.t!==u.t&&v.hp>0&&canHit(u,v)),p=e.find(v=>v.id===u.target)
  if(u.target&&!p){u.dest=null;u.target=null}
- let near=e.sort((a,b)=>dist(u,a)-dist(u,b))[0]
- if(u.t===1&&g.bot&&p&&near&&army(near)&&dist(u,near)<[155,125,92,202][u.k])p=near
+ let score=v=>dist(u,v)-((u.k===9||u.k===12)&&air(v)&&dist(u,v)<range[u.k]?250:0)
+ let near=e.reduce((best,v)=>!best||score(v)<score(best)?v:best,null)
+ if(u.t===1&&g.bot&&p&&near&&army(near)&&dist(u,near)<range[u.k])p=near
  let z=p||near
- let fire=z&&dist(u,z)<[155,125,92,202][u.k]+(base(z)?26:0)
+ let fire=z&&dist(u,z)<range[u.k]+(base(z)?26:0)
  let m=p?(fire?null:p):u.dest
  if(!p&&m&&(dist(u,m)<19||fire&&dist(u,m)<70))u.dest=m=null
- if(m&&dist(m,u)>5){
+ if(u.k===12&&u.pass>0){
+ u.pass--;u.a+=u.pass<9?.28:0
+ u.x+=speed[12]*Math.cos(u.a);u.y+=speed[12]*Math.sin(u.a)
+ }else if(m&&dist(m,u)>5){
  u.a=Math.atan2(m.y-u.y,m.x-u.x)
- let s=[0,5,7,3][u.k]
+ let s=speed[u.k]
  u.x+=s*Math.cos(u.a);u.y+=s*Math.sin(u.a)
  }else if(fire){
  u.a=Math.atan2(z.y-u.y,z.x-u.x)
  if(u.cd<=0){
- u.cd=[9,12,5,26][u.k];z.hp-=[12,24,6,48][u.k]
+ u.cd=delay[u.k];z.hp-=u.k===12&&!air(z)?27:damage[u.k]
+ if(u.k===12)u.pass=16
  g.shots.push({x:u.x,y:u.y,X:z.x,Y:z.y,t:u.t,life:3})
  if(!z.k&&z.hp<=0){g.win=u.t;return}
  }}
- if(u.k)for(let v of g.units){
- let d=dist(u,v),r=base(v)?48:27
+ if(army(u))for(let v of g.units){
+ if(air(u)!==air(v))continue
+ let d=dist(u,v),r=air(u)?42:base(v)?48:27
  if(u!==v&&d<r){let a=d?Math.atan2(u.y-v.y,u.x-v.x):u.id;u.x+=Math.cos(a)*(r-d)*.5;u.y+=Math.sin(a)*(r-d)*.5}
  }
  u.x=Math.max(18,Math.min(1002,u.x));u.y=Math.max(18,Math.min(662,u.y))
@@ -154,7 +179,7 @@ function step(g){
 
 const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),c=cv.getContext('2d'),ink='#222636',colors=['#204ca8','#bd2735'],paper='#faf7ec'
 
-const solo=location.search==='?solo=1'
+const solo=/(?:^|[?&])solo=1(?:&|$)/.test(location.search)
 let placing=0,cursor=null,paused=false
 $('room').hidden=solo
 $('solo').textContent=solo?'重新挑戰':'單人對戰 AI'
@@ -162,7 +187,7 @@ $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const guest=!solo&&/^#ink-[a-f0-9]{32}$/.test(location.hash)
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'#'+id
+$('link').value=location.origin+location.pathname+'?v=3#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -207,7 +232,21 @@ function facility(u){
  if(u.wait){c.setLineDash([4,3]);c.globalAlpha=.45}
  for(let pass=0;pass<2;pass++){
  if(pass){c.translate(.85,-.8);c.globalAlpha=.35}
- if(u.k===5){
+ if(u.k===9){
+ line(-25,-9,-15,-21,15,-21,25,-9,25,6,15,14,-15,14,-25,6,-25,-9)
+ for(let j=-18;j<=18;j+=6)line(j,10,j+4,6)
+ c.save();c.translate(0,-6);c.rotate(u.a==null?(u.t?Math.PI:0):u.a)
+ ring(0,0,14);ring(0,0,10)
+ for(let y of [-6,2]){box(7,y,29,4);line(31,y-1,31,y+5)}
+ c.restore()
+ }else if(u.k===10){
+ box(-29,-4,58,14)
+ for(let x=-24;x<26;x+=10)line(x,3,x+5,3)
+ for(let x of [-26,22])for(let y=-2;y<10;y+=3)line(x,y,x+4,y)
+ box(-25,-29,10,24);box(-29,-35,18,9);line(-20,-35,-20,-45,-16,-42,-20,-41)
+ line(-7,-5,-7,-21,10,-31,28,-21,28,-5)
+ box(-2,-19,25,14);line(1,-15,20,-15);line(1,-11,20,-11)
+ }else if(u.k===5){
  for(let x of [-23,12]){line(x,12,x+3,-36,x+10,-36,x+13,12);line(x+2,-27,x+11,-27);line(x+7,-40,x+2,-45,x+8,-50)}
  line(2,-18,-10,0,0,0,-4,13,10,-5,1,-5,2,-18)
  }else if(u.k===6){
@@ -228,7 +267,39 @@ function facility(u){
  label(u.wait?Math.ceil(u.wait/10)+'s':names[u.k],u.wait?-8:-names[u.k].length*6,43,12)
  c.restore()
 }
+function aircraft(u){
+ c.save();c.translate(u.x,u.y)
+ let col=colors[u.t]
+ c.strokeStyle=ink;c.globalAlpha=.23;c.lineWidth=2
+ for(let j=-8;j<=8;j+=4)line(j-3,15,j+11,10)
+ c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=1.6
+ if(sel.includes(u.id)){
+ c.setLineDash([5,3]);ring(0,0,28)
+ if(u.dest)line(0,0,u.dest.x-u.x,u.dest.y-u.y)
+ c.setLineDash([])
+ }
+ c.save();c.rotate(u.a)
+ function shape(...a){c.beginPath();for(let j=0;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath();c.fillStyle=paper;c.fill();c.stroke()}
+ for(let pass=0;pass<2;pass++){
+ if(pass){c.translate(.85,-.65);c.globalAlpha=.36}
+ if(u.k===11){
+ shape(-25,-1,-10,-3,-5,-7,9,-6,17,-2,17,2,9,6,-5,7,-10,3,-25,1)
+ line(8,-5,12,0,8,5);line(-22,-6,-22,6);ring(-22,0,3)
+ for(let j of [-1,1]){line(-4,j*6,-7,j*13,2,j*13,6,j*6);line(-6,j*11,5,j*11)}
+ c.save();c.rotate(g.tick*.57+u.id);ring(0,0,3)
+ for(let j=0;j<4;j++){c.rotate(Math.PI/2);line(3,0,21,1,20,3,6,1)}
+ c.restore()
+ }else{
+ shape(26,0,10,-4,4,-5,-10,-21,-15,-21,-11,-6,-17,-5,-23,-11,-25,-11,-23,0,-25,11,-23,11,-17,5,-11,6,-15,21,-10,21,4,5,10,4)
+ line(-20,0,17,0);line(5,-3,14,0,5,3,1,0,5,-3)
+ for(let j of [-1,1]){line(-13,j*14,-5,j*14);line(-16,j*3,-9,j*3,-3,j*8)}
+ if(u.pass){line(-26,-3,-39,-2);line(-26,3,-35,3)}
+ }
+ }
+ c.restore();c.fillStyle=col;c.fillRect(-16,25,32*u.hp/u.max,3);c.restore()
+}
 function unit(u){
+ if(air(u))return aircraft(u)
  if(u.k>=4)return facility(u)
  c.save();c.translate(u.x,u.y);let col=colors[u.t],r=u.k?18:37
  c.strokeStyle=col;c.lineWidth=1.8
@@ -260,15 +331,19 @@ function draw(){
  }
  label('ORE',-12,35,12);c.restore()
  }
- g.units.forEach(unit)
+ for(let u of g.units)if(u.k===9&&u.t===t&&cursor&&dist(u,cursor)<42){
+ c.save();c.strokeStyle=colors[t];c.globalAlpha=.55;c.setLineDash([4,5]);ring(u.x,u.y,range[9]);c.restore()
+ }
+ g.units.filter(u=>!air(u)).forEach(unit)
+ g.units.filter(air).forEach(unit)
  if(placing){
  let h=own(g,t,0)[0];c.save();c.strokeStyle=colors[t];c.setLineDash([8,5]);if(h)ring(h.x,h.y,215);c.setLineDash([])
- if(cursor){c.globalAlpha=.65;facility({...cursor,k:placing,t,hp:1,max:1});if(!valid(g,t,cursor)){c.strokeStyle=colors[1];line(cursor.x-30,cursor.y-30,cursor.x+30,cursor.y+30);line(cursor.x+30,cursor.y-30,cursor.x-30,cursor.y+30)}}
+ if(cursor){c.globalAlpha=.65;if(placing===9){c.setLineDash([3,5]);ring(cursor.x,cursor.y,range[9]);c.setLineDash([])}facility({...cursor,k:placing,t,hp:1,max:1});if(!valid(g,t,cursor)){c.strokeStyle=colors[1];line(cursor.x-30,cursor.y-30,cursor.x+30,cursor.y+30);line(cursor.x+30,cursor.y-30,cursor.x-30,cursor.y+30)}}
  c.restore()
  }
  for(let s of g.shots){c.strokeStyle=colors[s.t];line(s.x,s.y,s.X,s.Y);for(let i=0;i<8;i++)line(s.X,s.Y,s.X+14*Math.cos(i*2.35),s.Y+14*Math.sin(i*2.35))}
  if(!placing&&start&&end){c.strokeStyle=colors[t];c.strokeRect(start.x,start.y,end.x-start.x,end.y-start.y)}
- $('count').textContent='已選 '+sel.length+'  /  我軍 '+mine().length+' / 30'
+ $('count').textContent='已選 '+sel.length+'  /  我軍 '+mine().length+' / 30　空軍 '+mine().filter(air).length
 }
 function mine(){return g.units.filter(u=>u.t===t&&army(u))}
 function point(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*1020/r.width,y:(e.clientY-r.top)*680/r.height}}
@@ -288,15 +363,18 @@ cv.onpointerup=e=>{
  else if(live&&!paused&&sel.length)q.push({...p,ids:sel,target:h&&h.t!==t?h.id:null})
  start=end=null;draw()
 }
-$('all').onclick=()=>{if(g)sel=mine().map(u=>u.id)}
+for(let [id,filter] of [['all',army],['land',ground],['wing',air]]){
+ $(id).onclick=()=>{placing=0;sel=mine().filter(filter).map(u=>u.id);render()}
+}
 onkeydown=e=>{if(e.key==='Escape'){sel=[];placing=0;render()}}
 $('reset').onclick=()=>q.push({reset:true})
 const buttons={}
-for(let k of [5,8,6,7,2,1,3,4]){
+for(let k of [5,8,6,7,9,10,2,1,3,4,11,12]){
  let el=buttons[k]=document.createElement('button')
- $(k>=5?'build':'buy').appendChild(el)
+ el.title=({9:'耗電 1，優先防空，最多四座',10:'耗電 2，解鎖兩種空中單位',11:'懸停射擊，可攻擊地面和空中目標',12:'高速掠襲，優先攔截敵機'})[k]||names[k]
+ $(structure(k)?'build':'buy').appendChild(el)
  el.onclick=()=>{
- if(k>=5){placing=placing===k?0:k;if(placing&&innerWidth<=800)document.getElementById('field').scrollIntoView()}
+ if(structure(k)){placing=placing===k?0:k;if(placing&&innerWidth<=800)document.getElementById('field').scrollIntoView()}
  else q.push({build:k})
  render()
  }
@@ -312,11 +390,12 @@ function render(){
  $('power').textContent='電力 '+p.used+' / '+p.cap
  $('power').style.color=p.ok?ink:colors[1]
  $('stats').textContent='礦車 '+trucks.length+' / 3　採礦收入$'+g.mined[t]+'　據點 '+g.flags.filter(f=>f.v===(t?-30:30)).length
- $('help').textContent=!p.ok?'缺電！生產與採礦暫停，請重建發電廠。':!own(g,t,5).length?'先蓋發電廠，再建精煉廠。首輛採礦車隨廠附贈。':!own(g,t,8).length?'精煉廠靠近黑色礦區可縮短運距，每趟收入 $65。':!trucks.length?'精煉廠完工後可生產採礦車。':'佔領據點每秒多 $5，摧毀敵方 HQ 即獲勝。'
- $('notice').textContent=placing?'正在放置'+names[placing]+'，點選虛線圈內空地。紅叉表示無法建造，Esc 取消。':!live&&!guest?'按「單人對戰 AI」或複製邀請連結給朋友。':'點選或框選部隊，點空地移動，點敵軍集火。'
- for(let k=1;k<=8;k++){
- let el=buttons[k],why=reason(g,t,k),site=k>=5&&own(g,t,k).find(u=>u.wait)
- let info=site?'施工 '+Math.ceil(site.wait/10)+'s':why||('$'+price[k]+(k>=5?' · '+(k===5?'+4':'−'+loadMW[k])+' 電':''))
+ $('help').textContent=!p.ok?'缺電！砲塔、採礦與生產暫停，請建發電廠。':!own(g,t,5).length?'先蓋發電廠，再建精煉廠。首輛採礦車隨廠附贈。':!own(g,t,8).length?'精煉廠靠近黑色礦區可縮短運距，每趟收入 $65。':!trucks.length?'精煉廠完工後可生產採礦車。':'砲塔優先防空。機場耗 2 電，陸軍可佔領據點。'
+ $('notice').textContent=placing?'正在放置'+names[placing]+'，點選虛線圈內空地。紅叉表示無法建造，Esc 取消。':!live&&!guest?'按「單人對戰 AI」或複製邀請連結給朋友。':sel.some(id=>mine().some(u=>u.id===id&&air(u)))?'直升機懸停支援，戰鬥機掠襲後迴轉。點敵軍指定攻擊。':'摧毀敵方 HQ 獲勝。步兵與砲塔可防空，戰車、自走砲只對地。'
+ for(let k=1;k<=12;k++){
+ let el=buttons[k],why=reason(g,t,k),site=structure(k)&&own(g,t,k).find(u=>u.wait)
+ let info=site?'施工 '+Math.ceil(site.wait/10)+'s':why||('$'+price[k]+(structure(k)?' · '+(k===5?'+4':'−'+loadMW[k])+' 電':''))
+ if(why==='補給不足')info='需 $'+price[k]
  let html=names[k]+'<em>'+info+'</em>'
  if(el.innerHTML!==html)el.innerHTML=html
  el.disabled=!live||paused||g.win>=0||!!why||!!site
@@ -347,7 +426,7 @@ function bind(ch){
  if(guest){
  if(b.full){conn=null;stop('房間已滿');return}
  if(!b.g)return
- if(!b.g.ore){stop("版本不同，請雙方重新整理");return}
+ if(b.version!==3){stop("版本不同，請雙方重新整理");return}
  g=b.g;votes=b.votes;live=true;render()
  }else apply(1,b)
  })
@@ -374,7 +453,7 @@ if(solo){
  if(!conn||!conn.open||!live)return
  if(Date.now()-last>15000){conn.close();stop('連線逾時，請重新加入');return}
  if(guest)conn.send(q.shift()||{})
- else{apply(0,q.shift());step(g);conn.send({g,votes});render()}
+ else{apply(0,q.shift());step(g);conn.send({g,votes,version:3});render()}
  },100)
  }
  document.head.appendChild(lib)
