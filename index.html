@@ -23,12 +23,24 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 .fieldNote .meter{height:7px;border:1px solid #272b39;border-radius:3px 1px 4px 2px;overflow:hidden;margin:2px 0 6px}
 .fieldNote .meter i{display:block;height:100%;background:repeating-linear-gradient(115deg,currentColor 0 2px,transparent 2px 3px)}
 .fieldNote span{float:right}
+#debrief{width:min(94vw,540px);max-height:92vh;padding:18px 24px;color:#222636;background:repeating-linear-gradient(#fffdf5 0 25px,#d6dfeb 25px 26px);border:2px solid;border-radius:4px 10px 5px 8px;box-shadow:4px 5px #204ca8;font:15px/26px "Kaiti TC","Microsoft JhengHei",sans-serif}
+#debrief::backdrop{background:#17243f66}
+#debrief h2{margin:4px 0 12px;font-size:24px}
+#debrief table{width:100%;border-collapse:collapse;border-block:2px solid #25283b;text-align:right;font-variant-numeric:tabular-nums}
+#debrief th,#debrief td{padding:0 4px}
+#debrief th:first-child{text-align:left}
+#debrief .blue,#debrief b{color:#204ca8}
+#debrief .red{color:#bd2735}
+#debrief h3{font-size:16px;margin:9px 0 0;text-decoration:underline;text-underline-offset:3px}
+#debrief .actions{display:flex;gap:14px;margin-top:14px}
+#debrief button{flex:1;padding:6px;border:1px solid}
+#debrief #again{background:#204ca8;color:white}
 </style>
-<main><header><h1>墨線前哨 <small>INK FRONT / 08</small></h1><span id="state">連線中…</span><nav><button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=8'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 09</small></h1><span id="state">連線中…</span><nav><button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=9'">重選戰場</button></nav></header>
 <section><div id="field"><canvas width=2040 height=1360></canvas><div id="mapnote"></div><div id="notice"></div>
 <div id="dispatch"><b>供電調度</b>　<span id="inspect">點選己方設施調整電力</span>
 <button id="toggle">斷電</button> <button id="boost">優先供電</button></div>
-<details><summary>軍種相剋與作戰規則</summary>
+<details><summary>軍種相剋與作戰規則</summary>每區礦藏上限 5,000，每秒再生 3。每趟採集 65，不足時礦車會改道或等待。<br>
 陸軍沿橋爭奪島上據點，軍艦可穿越橋下航道，爭奪海上據點。每控制一點每秒增加 $5。空軍跨區支援，不佔點。摧毀敵方 HQ 即獲勝。<br>
 驅逐艦與直升機反潛，潛水艇專攻艦艇和船廠，對航母特別有效。航母每 3 秒攻擊一次，射程 270，需要驅逐艦防空反潛。戰鬥機和砲塔克制空軍，直升機打擊裝甲，自走砲擅長拆建築。<br>
 每座設施獨立倒數，供電後自動生產指定兵種，至少保留 $300。可關閉並手動採購。斷電不會召回已出動的部隊。</details></div><aside>
@@ -39,8 +51,11 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 <b>02 / 基地建設 · 兵種與週期</b><div id="build"></div>
 <b>03 / 手動增援 · 共用各廠倒數</b><div id="buy"></div>
 <button id="automatic">自動增援</button><span id="count"></span>
-<button id="reset" style="display:none">再戰一局</button>
-</div></aside></section><footer>自動佔點與交戰　／　點設施調電　／　Esc 取消建造 <b>FIELD NOTES　┊　1 vs 1</b></footer></main>
+<button id="reopen" hidden>戰後統計</button><button id="reset" style="display:none">再戰一局</button>
+</div></aside></section><footer>自動佔點與交戰　／　點設施調電　／　Esc 取消建造 <b>FIELD NOTES　┊　1 vs 1</b></footer></main><dialog id="debrief" aria-labelledby="outcome">
+<div id="results"></div>
+<div class="actions"><button id="review">查看戰場</button><button id="again">再戰一局</button></div>
+</dialog>
 <script>
 const buildingScale=.7
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -156,11 +171,15 @@ function objective(g,u,flags){
  u.goal=g.flags.indexOf(best)
  return best
 }
+const oreCap=5000,oreRegen=3,loadSize=65
+function record(){
+ return {firstHit:0,points:0,captures:0,kills:0,lost:0,buildings:0,hq:0,airKills:0,damage:Array(17).fill(0),built:Array(17).fill(0),down:Array(17).fill(0),killsBy:Array(17).fill(0)}
+}
 function game(map=0,level=1){
- let m=maps[map],g={map,level,units:[],seq:0,cash:[1500,1500],auto:[true,true],ore:[],mined:[0,0],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
+ let m=maps[map],g={map,level,units:[],seq:0,cash:[1500,1500],auto:[true,true],ore:[],mined:[0,0],report:[record(),record()],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
  for(let t of [0,1]){
  let {x,y}=m.isles[t],d=t?-1:1
- for(let [dx,dy] of m.mines)g.ore.push({x:x+d*dx,y:y+dy,t})
+ for(let [dx,dy] of m.mines)g.ore.push({x:x+d*dx,y:y+dy,t,left:oreCap})
  add(g,t,0,x,y)
  for(let i=-1;i<=1;i++)add(g,t,i?1:2,x+d*90,y+i*55)
  }
@@ -240,23 +259,35 @@ function launch(g,f,k){
  }else{
  p.x-=25*Math.cos(a);p.y-=25*Math.sin(a)
  }
+ g.report[f.t].built[k]++
  add(g,f.t,k,p.x,p.y)
  let u=g.units[g.units.length-1]
  if(k===4)u.home=f.id
  f.cool=(cycles[f.k]||10)*10;f.last=g.tick
 }
 function haul(g,u){
- let active=ready(g,u.t,4),home=active.find(v=>v.id===u.home)||active[0]
+ const active=ready(g,u.t,4)
+ const home=active.find(v=>v.id===u.home)||active[0]
  if(!home)return
- let ore=g.ore.filter(v=>v.t===u.t).sort((a,b)=>dist(a,home)-dist(b,home))[0]
- let goal=u.cargo?home:ore
- let lane=(own(g,u.t,4).indexOf(u)-1)*16
+ const fleet=own(g,u.t,4)
+ let ore=g.ore[u.mine]
+ if(!u.cargo&&(!ore||ore.left<loadSize)){
+  u.cd=0
+  // Keep a route for the whole trip. Spread trucks when two deposits are close.
+  const cost=o=>dist(o,home)+fleet.filter(v=>v!==u&&!v.cargo&&g.ore[v.mine]===o).length*90
+  ore=g.ore.filter(o=>o.t===u.t&&o.left>=loadSize).sort((a,b)=>cost(a)-cost(b))[0]
+  u.mine=g.ore.indexOf(ore)
+  if(!ore)return
+ }
+ const goal=u.cargo?home:ore,lane=(fleet.indexOf(u)-1)*12
  u.a=Math.atan2(goal.y+lane-u.y,goal.x-u.x)
  if(Math.hypot(goal.x-u.x,goal.y+lane-u.y)>(u.cargo?42:12)){
- u.x+=speed[4]*Math.cos(u.a);u.y+=speed[4]*Math.sin(u.a)
+  u.x+=speed[4]*Math.cos(u.a);u.y+=speed[4]*Math.sin(u.a)
  }else if(u.cargo){
- g.cash[u.t]+=65;g.mined[u.t]+=65;u.cargo=false
- }else if(++u.cd>=30){u.cargo=true;u.cd=0}
+  g.cash[u.t]+=u.cargo;g.mined[u.t]+=u.cargo;u.cargo=0;u.mine=-1
+ }else if(++u.cd>=30){
+  ore.left-=loadSize;u.cargo=loadSize;u.cd=0
+ }
 }
 function order(g,t,b){
  if(!b||g.win>=0)return
@@ -282,26 +313,80 @@ function order(g,t,b){
  }
  g.cash[t]-=price[k]
 }
+function strategy(g){
+ const home=maps[g.map].isles[1],enemy=g.units.filter(u=>!u.t&&army(u)),friends=g.units.filter(u=>u.t&&army(u))
+ const count=k=>own(g,1,k).length,foes=k=>enemy.filter(v=>v.k===k).length
+ const danger=enemy.filter(u=>dist(home,u)<225).sort((a,b)=>dist(home,a)-dist(home,b))
+ const sea=g.flags.filter(f=>f.sea&&f.v!==-30),land=g.flags.filter(f=>!f.sea&&f.v!==-30)
+ const airThreat=foes(11)+foes(12),armor=foes(1)+foes(3)
+ const pressure=danger.length>0,rich=g.cash[1]>800
+ const stock=g.ore.filter(o=>o.t===1).reduce((n,o)=>n+o.left,0)
+ const lean=stock<400||g.cash[1]<260
+ const w={
+  2:2+land.length*2+(lean?4:0),
+  1:3+foes(2)*3+(pressure?3:0),
+  3:1+own(g,0,9).length*3+(land.length?0:5),
+  11:1+armor*1.8+foes(15)*3+foes(16)*2,
+  12:airThreat*6,
+  14:sea.length*4+foes(15)*5+airThreat+foes(16),
+  15:foes(16)*8+foes(14)*1.4+Number(sea.length>0),
+  16:count(14)&&!foes(15)&&!airThreat?(rich?7:2)+own(g,0,9).length:0
+ }
+ for(const k of Object.keys(w).map(Number)){
+  const risk=enemy.reduce((n,v)=>n+Math.max(0,factor(v,{k})-1),0)
+  w[k]/=(1+count(k)*.75)*(1+risk*.25)
+  if(lean)w[k]*=110/price[k]
+  if(pressure&&[2,1,11,12].includes(k))w[k]*=1.5
+ }
+ const rank=Object.keys(w).map(Number).filter(k=>w[k]>0).sort((a,b)=>w[b]-w[a])
+ const trucks=count(4)
+ const demand=g.units.filter(v=>v.t&&!v.off).reduce((n,v)=>n+(loadMW[v.k]||0),0)
+ const capacity=count(5)*4
+ const plants=Object.keys(cycles).map(Number)
+ const choices=rank.filter(k=>!count(need[k])||(rich&&count(need[k])<2&&w[k]>=5&&!own(g,1,need[k]).some(f=>f.wait)))
+ let build=0
+ if(!capacity||demand>capacity)build=5
+ else if(!count(8))build=8
+ else if((pressure||airThreat>=2)&&count(9)<Math.min(3,Math.ceil((danger.length+airThreat)/2)))build=9
+ else if(choices.length){
+  const k=choices[0],sites=plants.reduce((n,id)=>n+count(id),0)
+  if(sites<2||rich||w[k]>=4||(!lean&&sites<4))build=need[k]
+ }
+ if(build&&loadMW[build]+demand>capacity)build=5
+ const urgent=build===5||build===8
+ const savingForCounter=!pressure&&!lean&&build&&cycles[build]&&w[output(build)]>=6&&friends.length>=3
+ const reserve=urgent?price[build]:trucks<3?price[4]:pressure?0:savingForCounter?price[build]+price[output(build)]:lean?0:[160,110,60][g.level]
+ return {build,rank,reserve,pressure,threat:danger[0],seaY:(sea[0]||{y:home.y+165}).y}
+}
 function ai(g){
  g.bot=true
  if(g.win>=0||g.tick<[100,0,0][g.level]||(g.tick-[100,0,0][g.level])%[80,30,15][g.level])return
- let plan=[[5,8,9,6,5,13,7,18,5,19,17,10,5,20],[5,8,13,6,5,9,7,19,5,18,17,5,10,20],[5,8,6,13,5,8,19,9,5,7,18,17,5,20,10,5,6,9]][g.level]
- let needCount={},k=plan.find(k=>own(g,1,k).length<(needCount[k]=(needCount[k]||0)+1))
- if(!power(g,1).ok&&!own(g,1,5).some(u=>u.wait))k=5
- if(!k||g.cash[1]<price[k])return
+ const plan=strategy(g)
+ g.policy=plan
+ if(own(g,1,4).length<3&&!reason(g,1,4))order(g,1,{build:4})
+ const {build:k,threat,seaY}=plan
+ if(!k||g.cash[1]<price[k]+(k===5||k===8||plan.pressure?0:Math.min(95,plan.reserve)))return
+ // Leave funds for combat when existing factories can already produce.
+ if(cycles[k]&&!plan.pressure&&g.cash[1]<price[k]+price[output(k)]&&g.units.some(u=>u.t&&cycles[u.k]))return
  let o=maps[g.map].isles[1],spots=[]
  for(let y=52;y<640;y+=12)for(let x=638;x<=986;x+=12){
  let b={x,y,build:k}
  if(valid(g,1,b)){
  let near=Math.min(...g.ore.filter(p=>p.t).map(p=>dist(p,b)))
- b.rank=k===8?near:k===9?x+Math.abs(y-o.y):dock(k)?Math.abs(oval(o,b)-1)*300+Math.abs(y-o.y-165)+x*.1:Math.abs(oval(o,b)-.79)*140-x*.1
+ b.rank=k===8?near:k===9?dist(b,threat||{x:o.x-115,y:o.y})+dist(b,o)*.35:dock(k)?Math.abs(oval(o,b)-1)*300+Math.abs(y-seaY)+x*.1:Math.abs(oval(o,b)-.79)*140-x*.1
  spots.push(b)
  }}
  if(spots.length)order(g,1,spots.sort((a,b)=>a.rank-b.rank)[0])
 }
+function wanted(policy,k){
+ const i=policy.rank.indexOf(k)
+ return i>=0&&i<(policy.pressure?4:5)
+}
 function produce(g,t){
- let grid=power(g,t),budget=t&&g.bot?[500,300,180][g.level]:300
- grid.list.sort((a,b)=>(a.last||0)-(b.last||0))
+ const policy=t&&g.bot?g.policy:null
+ let grid=power(g,t),budget=policy?policy.reserve:300
+ const priority=f=>policy?policy.rank.indexOf(output(f.k)):0
+ grid.list.sort((a,b)=>priority(a)-priority(b)||(a.last||0)-(b.last||0))
  let saving=false
  for(let f of grid.list){
  if(!grid.live.has(f.id))continue
@@ -309,7 +394,8 @@ function produce(g,t){
  let k=output(f.k)
  if(!cycles[f.k]||f.cool||!g.auto[t])continue
  if(t&&g.bot&&g.level===0&&g.tick%200)continue
- if(saving||g.cash[t]<budget+price[k]){saving=true;continue}
+ if(policy&&!wanted(policy,k))continue
+ if(saving||g.cash[t]<budget+price[k]){saving=!policy||!policy.pressure;continue}
  if(g.units.filter(u=>u.t===t&&army(u)).length<30){
  launch(g,f,k);g.cash[t]-=price[k]
  }
@@ -346,9 +432,17 @@ function step(g){
  g.tick++;produce(g,0);produce(g,1);g.shots=g.shots.filter(s=>--s.life)
  for(let f of g.flags){
  let a=g.units.filter(u=>(f.sea?ship(u):ground(u))&&dist(u,f)<59),weight=t=>a.some(u=>u.t===t&&u.k===2)?3:Number(a.some(u=>u.t===t)),v=weight(0)-weight(1)
+ const prev=f.v
  f.v=Math.max(-30,Math.min(30,f.v+v))
+ if(prev!==f.v&&Math.abs(f.v)===30)g.report[+(f.v<0)].captures++
  }
- if(g.tick%10===0)for(let t of [0,1])g.cash[t]+=3+5*g.flags.filter(f=>f.v===(t?-30:30)).length
+ if(g.tick%10===0){
+  for(const o of g.ore)o.left=Math.min(oreCap,o.left+oreRegen)
+  for(let t of [0,1]){
+   const income=5*g.flags.filter(f=>f.v===(t?-30:30)).length
+   g.cash[t]+=3+income;g.report[t].points+=income
+  }
+ }
  for(let u of g.units){
  if(u.hp<=0)continue
  if(u.wait)u.wait--
@@ -378,7 +472,19 @@ function step(g){
  if(fire&&(u.k!==12||!u.pass)){
  if(!m)u.a=Math.atan2(z.y-u.y,z.x-u.x)
  if(u.cd<=0){
- u.cd=delay[u.k];z.hp-=Math.round(damage[u.k]*factor(u,z))
+ u.cd=delay[u.k]
+ const log=g.report[u.t],hit=Math.min(z.hp,Math.round(damage[u.k]*factor(u,z)))
+ log.damage[u.k]+=hit
+ if(z.k===0){log.hq+=hit;if(!log.firstHit)log.firstHit=g.tick}
+ z.hp-=hit
+ if(!z.hp){
+  if(base(z))log.buildings++
+  else{
+   log.kills++;log.killsBy[u.k]++
+   if(u.k===12&&air(z))log.airKills++
+   const loss=g.report[z.t];loss.lost++;loss.down[z.k]++
+  }
+ }
  if(u.k===12)u.pass=16
  g.shots.push({x:u.x,y:u.y,X:z.x,Y:z.y,t:u.t,k:u.k,life:u.k===16?12:3})
  if(!z.k&&z.hp<=0){g.win=u.t;return}
@@ -414,7 +520,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=8&play=1&map='+chosen+'#'+id
+$('link').value=location.origin+location.pathname+'?v=9&play=1&map='+chosen+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -656,21 +762,27 @@ function fieldInfo(u){
   s+='<div>攻擊力 <b>'+damage[k]+'</b>　射程 <b>'+range[k]+'</b></div>'
   s+='<div>攻擊 CD '+sec(delay[k])+' · '+(u.cd>0?'剩 '+sec(u.cd):blocked?'未啟用':'就緒')+'</div>'
   if(army(u))s+='<div>移速 '+speed[k]*10+' / 秒 · '+({1:'壓制步兵',2:'奪點 ×3',3:'遠程攻城',11:'反裝甲、反潛',12:'攔截空軍',14:'防空、反潛',15:'獵殺航母',16:'遠程攻岸'})[k]+'</div>'
- }else if(k===4)s+='<div>無武裝 · 移速 '+speed[k]*10+' / 秒</div>'+(u.cargo?'載礦返程':u.cd?'採礦剩 '+sec(30-u.cd):'前往礦區')
+ }else if(k===4)s+='<div>無武裝 · 移速 '+speed[k]*10+' / 秒</div>'+(u.cargo?'載礦返程':u.mine===-1&&!g.ore.some(o=>o.t===side&&o.left>=loadSize)?'等待礦藏再生':u.cd?'採礦剩 '+sec(30-u.cd):'前往礦區')
  else if(k===5)s+=u.wait?'完工後供電 +4':'供電 +4'
  if(cycles[k]||k===8){
   const id=output(k),total=(cycles[k]||10)*10,left=u.wait?total:u.cool||0
   s+='<div><span>'+Math.floor((total-left)*100/total)+'%</span>生產 · <b>'+names[id]+'</b></div>'+bar(1-left/total,colors[0])
   s+='<div>生產 CD '+sec(total)+' · 剩 '+sec(left)+'</div>'
   const manual=k===8||!g.auto[side],full=k===8?own(g,side,4).length>=3:g.units.filter(v=>v.t===side&&army(v)).length>=30
-  const reserve=manual?0:side&&g.bot?[500,300,180][g.level]:300
-  s+=u.wait?'完工後啟動':blocked?'冷卻暫停':left?'冷卻中':full?'已達單位上限':g.cash[side]<price[id]+reserve?'就緒 · 等待補給':manual?'就緒 · 手動採購':'就緒 · 等待增援'
+  const reserve=manual?0:side&&g.policy?g.policy.reserve:300
+  s+=u.wait?'完工後啟動':blocked?'冷卻暫停':left?'冷卻中':full?'已達單位上限':!manual&&side&&g.policy&&!wanted(g.policy,id)?'就緒 · 戰術待命':g.cash[side]<price[id]+reserve?'就緒 · 等待補給':manual?'就緒 · 手動採購':'就緒 · 等待增援'
  }
  return s
 }
 function inspectField(){
  const u=mousePoint&&!placing&&!start&&!lobby&&underPointer(mousePoint)
- if(!u){fieldNote.hidden=true;return}
+ if(!u){
+  const ore=mousePoint&&!placing&&!start&&!lobby&&g.ore.find(o=>dist(o,mousePoint)<28)
+  if(!ore){fieldNote.hidden=true;return}
+  const wait=Math.ceil((loadSize-ore.left)/oreRegen)
+  showFieldNote('<small>ORE · '+(ore.t===t?'我方':'敵方')+'</small><strong>礦區</strong><div>存量 '+ore.left+' / '+oreCap+'</div>每趟 65 · 每秒再生 3'+(wait>0?'<div>約 '+wait+' 秒後可採集</div>':''),colors[ore.t])
+  return
+ }
  const pen=colors[u.t],r=range[u.k]||0
  c.save()
  c.strokeStyle=pen;c.lineWidth=1.8
@@ -680,7 +792,9 @@ function inspectField(){
  }
  c.globalAlpha=1;c.setLineDash([6,3]);ring(u.x,u.y,base(u)?29:ship(u)?34:23)
  c.restore()
- const html=fieldInfo(u)
+ showFieldNote(fieldInfo(u),pen)
+}
+function showFieldNote(html,pen){
  if(fieldNote.innerHTML!==html)fieldNote.innerHTML=html
  fieldNote.style.setProperty('--pen',pen)
  fieldNote.hidden=false
@@ -700,11 +814,13 @@ function draw(){
  }
  for(let o of g.ore){
  c.save();c.translate(o.x,o.y);c.strokeStyle=ink;c.lineWidth=1.3
- for(let i=0;i<18;i++){
+ for(let i=0;i<Math.ceil(18*o.left/oreCap);i++){
  let x=Math.cos(i*2.4)*Math.sqrt(i)*7,y=Math.sin(i*2.4)*Math.sqrt(i)*5
  line(x-5,y,x,y-9,x+6,y-3,x+3,y+3,x-5,y,x+6,y-3);line(x,y-9,x+3,y+3)
  }
- label('ORE',-12,35,12);c.restore()
+ c.strokeStyle=o.left<loadSize?colors[1]:ink
+ label('ORE '+o.left,-27,33,12)
+ c.strokeRect(-26,37,52,3);c.fillRect(-26,37,52*o.left/oreCap,3);c.restore()
  }
  inspectField()
  g.units.filter(u=>!air(u)).forEach(unit)
@@ -834,6 +950,46 @@ for(let k of [5,8,9,6,7,17,18,10,13,19,20,2,1,3,4,11,12,14,15,16]){
 }
 t=guest?1:0;g=game(chosen,level)
 let conn,votes=[false,false],last=Date.now(),message='連線中…'
+function battleSummary(g,t){
+ const us=g.report[t],them=g.report[1-t],duration=Math.floor(g.tick/10)
+ const time=Math.floor(duration/60)+' 分 '+duration%60+' 秒'
+ const color=i=>i?'red':'blue'
+ const sum=list=>list.reduce((a,b)=>a+b,0)
+ const income=i=>g.mined[i]+g.report[i].points+duration*3
+ const row=(name,fn)=>'<tr><th>'+name+'</th>'+[t,1-t].map(i=>'<td class="'+color(i)+'">'+fn(g.report[i],i)+'</td>').join('')+'</tr>'
+ const best=log=>log.damage.indexOf(Math.max(...log.damage))
+ const top=best(us),threat=best(them)
+ const advice={0:'用自走砲在指揮部射程外拆除防線',1:'派武裝直升機打擊戰車',2:'以戰車封鎖橋頭',3:'派武裝直升機追擊自走砲',9:'以自走砲從射程外拆塔',11:'用戰鬥機攔截直升機',12:'增設防禦砲塔保護空域',14:'用潛水艇伏擊水面艦隊',15:'用驅逐艦反潛',16:'用潛水艇獵殺航母'}
+ const gap=income(t)-income(1-t)
+ let notes='總收入'+(gap?(gap>0?'領先':'落後')+' $'+Math.abs(gap):'持平')+'。'
+ if(us.points<them.points)notes+='據點少收 $'+(them.points-us.points)+'，可用步兵搶點、驅逐艦控海。'
+ else if(g.mined[t]<g.mined[1-t])notes+='採礦少收 $'+(g.mined[1-t]-g.mined[t])+'，留意礦車補充與礦區存量。'
+ if(us.firstHit||them.firstHit){
+  const first=us.firstHit&&(!them.firstHit||us.firstHit<them.firstHit)
+  notes+='<br>第 '+((first?us:them).firstHit/10).toFixed(1)+' 秒，'+(first?'我方':'敵方')+'率先打到對手指揮部。'
+ }
+ if(us.damage[top])notes+='<br>我方主力為'+names[top]+'，造成 '+us.damage[top]+' 傷害。'
+ if(them.damage[threat])notes+='<br>敵方'+names[threat]+'造成 '+them.damage[threat]+' 傷害，建議'+advice[threat]+'。'
+ return '<small>INK FRONT　/　戰後統計　 ·　'+maps[g.map].name+'　'+time+'</small><h2 id="outcome" class="'+color(t)+'">'+(g.win===t?'勝利 · 敵方指揮部已摧毀':'戰敗 · 我方指揮部已失守')+'</h2><table><tr><th>戰果</th><th>我方</th><th>敵方</th></tr>'+
+ row('總收入（含基本收入）',(_,i)=>'$'+income(i))+row('採礦收入',(_,i)=>'$'+g.mined[i])+row('據點收入 / 奪點次數',l=>'$'+l.points+' / '+l.captures)+row('擊毀單位 / 損失',l=>l.kills+' / '+l.lost)+row('摧毀建築',l=>l.buildings)+row('總傷害 / 對指揮部',l=>sum(l.damage)+' / '+l.hq)+
+ row('戰鬥機出廠 / 損失',l=>l.built[12]+' / '+l.down[12])+row('戰鬥機擊落 / 傷害',l=>l.airKills+' / '+l.damage[12])+'</table><h3>戰局與戰機分析</h3>'+notes+'<br>'+
+ (us.built[12]?'戰鬥機共擊毀 '+us.killsBy[12]+' 個單位，其中 '+us.airKills+' 架為空中目標。':them.built[11]+them.built[12]?'我方未出動戰鬥機，可搭配砲塔攔截敵機。':'我方未出動戰鬥機。')
+}
+let reported=false
+$('review').onclick=()=>$('debrief').close()
+$('again').onclick=()=>q.push({reset:true})
+$('reopen').onclick=()=>$('debrief').showModal()
+function updateReport(){
+ const dialog=$('debrief')
+ $('reopen').hidden=g.win<0
+ if(g.win<0){reported=false;if(dialog.open)dialog.close();return}
+ $('again').disabled=!!votes[t]
+ $('again').textContent=votes[t]?'等待對手同意':'再戰一局'
+ if(reported)return
+ reported=true
+ $('results').innerHTML=battleSummary(g,t)
+ dialog.showModal()
+}
 function render(){
  if(lobby){preview();return}
  let map=maps[g.map]
@@ -846,7 +1002,7 @@ function render(){
  $('power').textContent='電力 '+p.used+' / '+p.cap
  $('power').style.color=p.ok?ink:colors[1]
  $('stats').textContent='礦車 '+trucks.length+' / 3　採礦收入$'+g.mined[t]+'　據點 '+g.flags.filter(f=>f.v===(t?-30:30)).length
- $('help').textContent=!p.ok?'電力不足！點選標有 ! 的建築可優先供電。':!own(g,t,5).length?'先蓋發電廠與精煉廠，沿本島海岸建造船廠。':!own(g,t,8).length?'精煉廠附礦車，每趟收入 $65。':!own(g,t,13).length?'海軍設施建於本島岸邊，陸軍沿橋進攻。':'每座工廠獨立倒數，缺電時暫停。'
+ $('help').textContent=!p.ok?'電力不足！點選標有 ! 的建築可優先供電。':!own(g,t,5).length?'先蓋發電廠與精煉廠，沿本島海岸建造船廠。':!own(g,t,8).length?'精煉廠附礦車，每趟收入 $65。':!own(g,t,13).length?'海軍設施建於本島岸邊，陸軍沿橋進攻。':'每區上限 5,000，每秒再生 3。'
  let focus=g.units.find(u=>u.id===sel[0])
  let adjustable=focus&&focus.t===t&&loadMW[focus.k]&&!focus.wait
  let status=focus&&loadMW[focus.k]?(focus.wait?'施工中':focus.off?'已斷電':power(g,focus.t).live.has(focus.id)?'已供電':'待電'):''
@@ -873,6 +1029,7 @@ function render(){
  el.disabled=!live||paused||g.win>=0||!!why
  el.className=k===placing?'active':''
  }
+ updateReport()
  $('reset').style.display=g.win>=0?'block':'none';$('reset').textContent=r.voted?'等待對手同意':'再戰一局'
  sel=sel.filter(id=>g.units.some(u=>u.id===id));draw()
 
@@ -881,7 +1038,7 @@ function preview(){
  g=game(chosen,level)
  $('state').textContent='戰前部署'
  $('mapnote').textContent='島上據點 '+maps[chosen].posts.length+'　海上據點 '+maps[chosen].water.length+'　每方礦區 '+maps[chosen].mines.length+'　／　陸軍走橋，艦隊從橋下通過。'
- $('explain').textContent=['緩衝 10 秒，每 8 秒決策，每 20 秒增援一批。','每 3 秒決策，均衡發展三軍。','每 1.5 秒決策，優先擴張採礦與兵力。'][level]
+ $('explain').textContent=['緩衝 10 秒，每 8 秒決策，每 20 秒增援一批。','每 3 秒決策，依敵軍與據點調整生產。','每 1.5 秒決策，快速補礦車、反制與增援。'][level]
  for(let [i,b] of Array.from($('choices').children).entries())b.className=i===chosen?'picked':''
  for(let [i,b] of Array.from($('levels').children).entries())b.className=i===level?'picked':''
  draw()
@@ -895,7 +1052,7 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=8&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=9&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -919,7 +1076,7 @@ function bind(ch){
  if(guest){
  if(b.full){conn=null;stop('房間已滿');return}
  if(!b.g)return
- if(b.version!==6){stop("版本不同，請雙方重新整理");return}
+ if(b.version!==9){stop("版本不同，請雙方重新整理");return}
  g=b.g;votes=b.votes;live=true;render()
  }else apply(1,b)
  })
@@ -947,7 +1104,7 @@ else if(solo){
  if(!conn||!conn.open||!live)return
  if(Date.now()-last>15000){conn.close();stop('連線逾時，請重新加入');return}
  if(guest)conn.send(q.shift()||{})
- else{apply(0,q.shift());step(g);conn.send({g,votes,version:6});render()}
+ else{apply(0,q.shift());step(g);conn.send({g,votes,version:9});render()}
  },100)
  }
  document.head.appendChild(lib)
