@@ -199,7 +199,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 28</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=28'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 29</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=29'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -224,6 +224,7 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <label><input type="checkbox" id="fog17" checked> 戰爭迷霧</label>
 <label>時限<select id="mins17"><option value="0">不限時</option><option value="5">5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option><option value="20">20 分鐘</option><option value="30">30 分鐘</option></select></label>
 <label>勝利<select id="goal17"><option value="0">摧毀 HQ</option><option value="1">守住過半據點 60 秒</option><option value="2">累積 600 據點分</option></select></label>
+<label>每方兵力<select id="cap29"><option value="15">15 · 小隊</option><option value="30">30 · 標準</option><option value="45">45 · 增援</option><option value="60">60 · 大會戰</option></select></label>
 <label>資金<select id="funds17"><option value="750">$750</option><option value="1000">$1000</option><option value="1500">$1500</option><option value="2000">$2000</option></select></label>
 <small>摧毀 HQ 隨時獲勝。每個據點每秒 1 分，時間到先比積分，再比 HQ 耐久比例，相同則平手。</small></fieldset><b>AI 難度</b><div id="levels" class="levels"></div><div id="explain"></div><button id="launch">單人開戰 →</button><button id="host">雙人開房 · 使用所選地圖</button></div></div>
 <div id="ops"><button id="retry19" hidden>重新加入</button><div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
@@ -470,6 +471,7 @@ function finish20(g){
  if(objective20(g)[0]){g.win=0;g.result=stages20[i][0]+'達成'}
  else if(g.tick>=g.rules.minutes*600){g.win=1;g.result='任務逾時'}
 }
+function limit29(rules){return [15,45,60].includes(rules.cap)?rules.cap:30}
 function rules17(fog=false,minutes=0,goal=0,funds=1000){
  return {sides:[0,1],fog:fog===true,minutes:[5,10,15,20,30].includes(minutes)?minutes:0,goal:[1,2].includes(goal)?goal:0,funds:[750,1500,2000].includes(funds)?funds:1000}
 }
@@ -648,7 +650,7 @@ function reason(g,t,k,grid){
  let f=ready(g,t,k,grid)[0]
  if(!f)return '未供電'
  if(f.cool)return (f.cool/10).toFixed(1)+'s'
- if(k===4?own(g,t,4).length>=3:g.units.filter(u=>u.t===t&&army(u)).length>=30)return '已滿'
+ if(k===4?own(g,t,4).length>=3:g.units.filter(u=>u.t===t&&army(u)).length>=limit29(g.rules))return '已滿'
  }
  return g.cash[t]<price[k]?'補給不足':''
 }
@@ -973,7 +975,7 @@ function produce(g,t){
  let grid=power(g,t),budget=policy?policy.reserve:g.orders[t].reserve
  const priority=f=>policy?policy.rank.indexOf(output(f.k)):0
  grid.list.sort((a,b)=>priority(a)-priority(b)||(a.last||0)-(b.last||0))
- let saving=false
+ let saving=false,slots=limit29(g.rules)-g.units.reduce((n,u)=>n+Number(u.t===t&&army(u)),0)
  for(let f of grid.list){
  if(!grid.live.has(f.id))continue
  if(f.cool)f.cool--
@@ -983,7 +985,8 @@ function produce(g,t){
  if(policy&&!wanted(policy,k))continue
  if(policy&&k===24&&own(g,t,24).length>=Math.min(3,Math.ceil(g.units.filter(v=>v.t===t&&[1,3,22,23,36].includes(v.k)).length/5)))continue
  if(saving||g.cash[t]<budget+price[k]){saving=!policy||!policy.pressure;continue}
- if(g.units.filter(u=>u.t===t&&army(u)).length<30){
+ if(slots>0){
+ slots--
  launch(g,f,k);g.cash[t]-=price[k]
  }
  }
@@ -1262,6 +1265,7 @@ const solo=!lobby&&!guest&&params.get('solo')==='1'
 let chosen=maps.some((_,i)=>String(i)===params.get('map'))?Number(params.get('map')):0
 let level=['0','1','2'].includes(params.get('level'))?Number(params.get('level')):1
 const settings17=rules17(params.get('fog')!=='0',Number(params.get('mins')),Number(params.get('goal')),Number(params.get('funds')))
+settings17.cap=limit29({cap:Number(params.get('cap'))})
 settings17.sides=[factionId(Number(params.get('side'))),params.get('bot')===null?1:factionId(Number(params.get('bot')))]
 function pick18(el,i,info){
  el.innerHTML=factions18.map((f,k)=>'<option value="'+k+'">'+f.name+'</option>').join('')
@@ -1272,7 +1276,7 @@ function pick18(el,i,info){
  }
  el.onchange()
 }
-function query17(){return '&side='+settings17.sides[0]+'&bot='+settings17.sides[1]+'&fog='+Number(settings17.fog)+'&mins='+settings17.minutes+'&goal='+settings17.goal+'&funds='+settings17.funds}
+function query17(){return '&side='+settings17.sides[0]+'&bot='+settings17.sides[1]+'&fog='+Number(settings17.fog)+'&mins='+settings17.minutes+'&goal='+settings17.goal+'&funds='+settings17.funds+'&cap='+settings17.cap}
 let moving=0,placing=0,cursor=null,paused=false
 $('brief').hidden=!lobby;$('ops').hidden=lobby
 for(let el of [$('lab'),$('notice'),$('dispatch'),$('back'),document.querySelector('details')])el.hidden=lobby
@@ -1280,7 +1284,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=28&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=29&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1692,7 +1696,7 @@ function fieldInfo(u){
   const id=output(k),total=cycleTicks(u),left=u.wait?total:u.cool||0
   s+='<div><span>'+Math.floor((total-left)*100/total)+'%</span>生產 · <b>'+names[id]+'</b></div>'+bar(1-left/total,colors[0])
   s+='<div>生產 CD '+sec(total)+' · 剩 '+sec(left)+'</div>'
-  const manual=k===8||u.manual||!g.auto[side],full=k===8?own(g,side,4).length>=3:g.units.filter(v=>v.t===side&&army(v)).length>=30
+  const manual=k===8||u.manual||!g.auto[side],full=k===8?own(g,side,4).length>=3:g.units.filter(v=>v.t===side&&army(v)).length>=limit29(g.rules)
   const reserve=manual?0:side&&g.policy?g.policy.reserve:g.orders[side].reserve
   s+=u.wait?'完工後啟動':blocked?'冷卻暫停':left?'冷卻中':full?'已達單位上限':!manual&&side&&g.policy&&!wanted(g.policy,id)?'就緒 · 戰術待命':g.cash[side]<price[id]+reserve?'就緒 · 等待補給':manual?'就緒 · 手動採購':'就緒 · 等待增援'
  }
@@ -1971,7 +1975,7 @@ function draw(){
  chart17()
  updateMotion()
  const troops=mine()
- setText('count','陸 '+troops.filter(ground).length+'　空 '+troops.filter(air).length+'　海 '+troops.filter(ship).length+'　合計 '+troops.length+' / 30')
+ setText('count','陸 '+troops.filter(ground).length+'　空 '+troops.filter(air).length+'　海 '+troops.filter(ship).length+'　合計 '+troops.length+' / '+limit29(g.rules))
  paintOverlay()
 }
 function mine(){return g.units.filter(u=>u.t===t&&army(u))}
@@ -2263,7 +2267,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=28&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=29&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2599,7 +2603,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=28&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=29&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2610,7 +2614,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===4?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=28&book=1'}
+ $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=29&book=1'}
 }
 solo19()
 if(lobby){
@@ -2625,7 +2629,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=28&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=29&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2649,7 +2653,7 @@ if(lobby){
  $('free20').onclick=()=>{if(!$('missions20').hidden)chosen=freeMap20;$('custom20').hidden=false;$('missions20').hidden=true;$('story20').className='';$('free20').className='on';preview()}
 
  pick18($('side18'),0,$('profile18'));pick18($('bot18'),1)
- for(const [id,key] of [['fog17','fog'],['goal17','goal'],['mins17','minutes'],['funds17','funds']]){
+ for(const [id,key] of [['fog17','fog'],['goal17','goal'],['mins17','minutes'],['funds17','funds'],['cap29','cap']]){
   const el=$(id),check=key==='fog'
   if(check)el.checked=settings17[key];else el.value=String(settings17[key])
   el.onchange=()=>{settings17[key]=check?el.checked:Number(el.value);preview()}
@@ -2663,7 +2667,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=28&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=29&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -2984,7 +2988,7 @@ else if(solo){
  }
  if(guest){
   const dlg=$('pick18')
-  $('host18').textContent='房主 ／ '+factions18[settings17.sides[0]].name+' · '+maps[chosen].name+' · '+goals17[settings17.goal]
+  $('host18').textContent='房主 ／ '+factions18[settings17.sides[0]].name+' · '+maps[chosen].name+' · '+goals17[settings17.goal]+' · 每方 '+settings17.cap+' 人口'
   pick18($('guest18'),1,$('brief18'))
   dlg.oncancel=e=>e.preventDefault()
   $('join18').onclick=()=>{dlg.close();document.head.appendChild(lib)}
