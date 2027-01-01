@@ -211,7 +211,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 37</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">戰術暫停</button> <button id="undo37" hidden>復原</button> <button id="back" onclick="location.href=location.pathname+'?v=37'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 38</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">戰術暫停</button> <button id="undo37" hidden>復原</button> <button id="back" onclick="location.href=location.pathname+'?v=38'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -727,10 +727,13 @@ function launch(g,f,k){
 function dropSites(g,t){
  return ready(g,t,4).concat(own(g,t,0))
 }
+function nearest38(u,sites){
+ return sites.reduce((a,b)=>!a||dist(u,b)<dist(u,a)?b:a,null)
+}
 function haul(g,u,depots){
  const active=depots||dropSites(g,u.t)
  if(!active.length)return
- const home=active.reduce((a,b)=>dist(u,b)<dist(u,a)?b:a)
+ const home=nearest38(u,active)
  if(u.cargo)u.home=home.id
  const fleet=own(g,u.t,4)
  let ore=g.ore[u.mine]
@@ -1377,7 +1380,7 @@ $('pause').onclick=()=>{
  setText('pause',paused?'繼續':'戰術暫停');render()
 }
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=37&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=38&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1797,13 +1800,31 @@ function fieldInfo(u){
  }
  return s
 }
+function freight38(u){
+ if(u.t!==t||u.k!==4)return ''
+ const dest=u.cargo?nearest38(u,dropSites(g,t)):g.ore[u.mine]
+ if(!dest){
+  const wait=Math.ceil((loadSize-Math.max(0,...g.ore.filter(o=>o.t===t).map(o=>o.left)))/oreRegen)
+  return wait>0?'最快 '+wait+' 秒後可採':'等待派車'
+ }
+ const name=u.cargo?names[dest.k]+' #'+dest.id:'礦區 '+(1+g.ore.filter(o=>o.t===t).indexOf(dest))
+ const dx=dest.x-u.x,dy=dest.y-u.y,r=Math.hypot(dx,dy)
+ c.save();c.strokeStyle=colors[t];c.lineWidth=2;c.setLineDash([6,5])
+ if(r>32){
+  const v=dx/r,w=dy/r,x=dest.x-20*v,y=dest.y-20*w
+  line(u.x,u.y,x,y);c.setLineDash([]);line(x-10*v+5*w,y-10*w-5*v,x,y,x-10*v-5*w,y-10*w+5*v)
+ }
+ ring(dest.x,dest.y,19);c.restore()
+ return u.cargo?'載礦 $'+u.cargo+' → '+name:name+' · 剩 '+dest.left+' / '+oreCap
+}
 function inspectField(){
  const u=mousePoint&&!placing&&!start&&!lobby&&underPointer(mousePoint)
  if(!u){
   const ore=mousePoint&&!placing&&!start&&!lobby&&g.ore.find(o=>oreKnown17(o)&&dist(o,mousePoint)<28)
   if(!ore){fieldNote.hidden=true;return}
   const wait=Math.ceil((loadSize-ore.left)/oreRegen)
-  showFieldNote('<small>ORE · '+(ore.t===t?'我方':'敵方')+'</small><strong>礦區</strong><div>存量 '+ore.left+' / '+oreCap+'</div>每趟 65 · 每秒再生 3'+(wait>0?'<div>約 '+wait+' 秒後可採集</div>':''),colors[ore.t])
+  const allocation=ore.t===t?'<div>派車 '+own(g,t,4).filter(v=>!v.cargo&&g.ore[v.mine]===ore).length+' 輛 · 可採 '+Math.floor(ore.left/loadSize)+' 趟</div>':''
+  showFieldNote('<small>ORE · '+(ore.t===t?'我方':'敵方')+'</small><strong>礦區</strong><div>存量 '+ore.left+' / '+oreCap+'</div>'+allocation+'每趟 65 · 每秒再生 3'+(wait>0?'<div>約 '+wait+' 秒後可採集</div>':''),colors[ore.t])
   return
  }
  const pen=colors[u.t],r=u.k===35?335+35*grade(u):range[u.k]||0
@@ -1815,7 +1836,8 @@ function inspectField(){
  }
  c.globalAlpha=1;c.setLineDash([6,3]);ring(u.x,u.y,base(u)?29:ship(u)?34:23)
  c.restore()
- showFieldNote(fieldInfo(u),pen)
+ const routeNote=freight38(u)
+ showFieldNote(fieldInfo(u)+(routeNote?'<div>'+routeNote+'</div>':''),pen)
 }
 function showFieldNote(html,pen){
  if(fieldNote.lastMarkup!==html){fieldNote.innerHTML=html;fieldNote.lastMarkup=html}
@@ -2381,7 +2403,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=37&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=38&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2775,7 +2797,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=37&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=38&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2786,7 +2808,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=37&book=1'}
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=38&book=1'}
 }
 solo19()
 if(lobby){
@@ -2802,7 +2824,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=37&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=38&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2840,7 +2862,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=37&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=38&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
