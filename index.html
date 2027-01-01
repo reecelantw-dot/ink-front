@@ -229,7 +229,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 43</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">戰術暫停</button> <button id="undo37" hidden>復原</button> <button id="back" onclick="location.href=location.pathname+'?v=43'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 44</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">戰術暫停</button> <button id="undo37" hidden>復原</button> <button id="back" onclick="location.href=location.pathname+'?v=44'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><button id="pin39" hidden>追蹤詳情</button><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -276,7 +276,7 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <details id="quota34"><summary id="limits34">自動增援上限</summary>
 <div><label>陸 <select id="land34"></select></label><label>空 <select id="air34"></select></label><label>海 <select id="sea34"></select></label></div>
 <small>到達上限暫停該軍種增援，損失後自動補充。手動採購仍受總兵力限制。</small></details>
-<div id="lab"><div id="labhead"><b id="tier"></b><strong id="study"></strong></div><div id="projects"></div></div><button id="reopen" hidden>戰後統計</button><button id="reset" style="display:none">再戰一局</button>
+<div id="lab"><div id="labhead"><b id="tier"></b><strong id="study"></strong></div><div id="projects"></div><button id="cancel44" hidden>取消研發</button></div><button id="reopen" hidden>戰後統計</button><button id="reset" style="display:none">再戰一局</button>
 </div></aside></section><footer>自動佔點與交戰　／　點設施調電　／　Esc 取消建造 <b>FIELD NOTES　┊　1 vs 1</b></footer></main><dialog id="debrief" aria-labelledby="outcome">
 <div id="medal20" hidden></div><div id="results"></div>
 <div id="plot24" hidden><h3>戰局回顧</h3>
@@ -675,8 +675,22 @@ function upkeep(g,t){
   if(u.hp===u.max)u.repair=false
  }
 }
+function refund44(u){
+ return Math.floor(price[u.k]*(.5+.5*u.wait/u.total)*u.hp/u.max)
+}
+function research44(j){return Math.floor(j.cost*j.left/j.total)}
 function manage(g,t,b){
  const l=g.labs[t]
+ if(b.action==='cancelSite'){
+  const site=g.units.find(v=>v.id===b.site&&v.t===t&&v.hp>0&&v.k&&base(v)&&v.wait>0&&v.total>=v.wait)
+  if(site){g.cash[t]+=refund44(site);g.units.splice(g.units.indexOf(site),1)}
+  return
+ }
+ if(b.action==='cancelLab'){
+  const job=l.job
+  if(job&&job.i===b.index&&job.level===b.level){g.cash[t]+=research44(job);l.job=null}
+  return
+ }
  if(b.action==='research'){
   if(!Number.isInteger(b.index)||b.index<0||b.index>3||l.job)return
   const j=project(l,b.index)
@@ -1452,7 +1466,7 @@ $('pause').onclick=()=>{
  setText('pause',paused?'繼續':'戰術暫停');render()
 }
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=43&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=44&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -2519,7 +2533,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=43&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=44&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2724,7 +2738,17 @@ function updateReport(){
  $('results').innerHTML=battleSummary(g,t)
  dialog.showModal()
 }
-let confirmSale=0
+let confirmSale=0,confirmLab44=null,confirmBuild44=0
+$('cancel44').onclick=()=>{
+ const job=g.labs[t].job
+ if(!job)return
+ if(confirmLab44===job){
+  plan37({action:'cancelLab',index:job.i,level:job.level});confirmLab44=null
+ }else{
+  confirmLab44=job;setTimeout(()=>{if(confirmLab44===job){confirmLab44=null;render()}},3000)
+ }
+ render()
+}
 const projectButtons=branches.map((name,index)=>{
  const el=document.createElement('button')
  el.onclick=()=>plan37({action:'research',index})
@@ -2734,8 +2758,10 @@ const projectButtons=branches.map((name,index)=>{
 $('enhance').onclick=()=>plan37({action:'upgrade',site:sel[0]})
 $('repair').onclick=()=>plan37({action:'repair',site:sel[0]})
 $('sell').onclick=()=>{
- if(confirmSale===sel[0]){plan37({action:'sell',site:sel[0]});confirmSale=0}
- else{confirmSale=sel[0];setTimeout(()=>{confirmSale=0;render()},3000)}
+ const site=g.units.find(v=>v.id===sel[0]&&v.t===t)
+ if(!site||!site.k)return
+ if(confirmSale===site.id){plan37({action:confirmBuild44?'cancelSite':'sell',site:site.id});confirmSale=0}
+ else{confirmBuild44=!!site.wait;confirmSale=sel[0];setTimeout(()=>{confirmSale=0;render()},3000)}
  render()
 }
 $('moveSite').onclick=()=>{
@@ -2766,7 +2792,14 @@ function panel(focus){
   el.title=i?'現役與新兵每級生命、攻擊 +12%':'T2、T3 解鎖新兵種及對應等級的建築升級'
  })
  const site=enabled&&focus&&focus.t===t&&base(focus)&&!focus.wait
- if(!site||confirmSale!==focus.id)confirmSale=0
+ const building=enabled&&focus&&focus.t===t&&base(focus)&&focus.wait>0
+ if(!(site||building)||confirmSale!==focus.id||confirmBuild44!==!!building)confirmSale=0
+ const cancel=$('cancel44')
+ cancel.hidden=!j;cancel.disabled=!enabled
+ if(j){
+  setText('cancel44',(confirmLab44===j?'確認取消':'取消研發')+' · 約退 ＄'+research44(j))
+  cancel.title='按剩餘研發時間比例退款，以執行時進度為準'
+ }
  const cd=site?Math.max(0,Math.ceil(((focus.moveAt||0)-g.tick)/10)):0
  const up=$('enhance')
  up.hidden=!site
@@ -2779,8 +2812,9 @@ function panel(focus){
  $('repair').disabled=!site||focus.hp>=focus.max
  setText('repair',site&&focus.repair?'停止維修':'維修')
  $('repair').title='每秒 $2，回復 6 點，修滿自停'
- $('sell').disabled=!site||!focus.k
- setText('sell',site&&focus.k?(confirmSale?'確認出售':'出售')+' $'+refund(focus):'出售')
+ $('sell').disabled=!(site||building)||!focus.k
+ $('sell').title=building?'依剩餘工期與耐久退款，以執行時為準':'出售完工建築'
+ setText('sell',building?(confirmSale?'確認取消':'取消施工')+' · 約退 ＄'+refund44(focus):site&&focus.k?(confirmSale?'確認出售':'出售')+' $'+refund(focus):'出售')
  $('moveSite').disabled=!site||cd>0
  setText('moveSite',moving?'取消移動':cd?'移動 '+cd+'s':'移動')
 }
@@ -2922,7 +2956,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=43&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=44&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2933,7 +2967,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=43&book=1'}
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=44&book=1'}
 }
 solo19()
 if(lobby){
@@ -2949,7 +2983,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=43&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=44&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2998,7 +3032,7 @@ if(lobby){
  $('choices').addEventListener('click',invalidate41)
  $('levels').addEventListener('click',invalidate41)
  $('random41').onclick=()=>{invalidate41();chosen=(chosen+1+Math.floor(Math.random()*(maps.length-1)))%maps.length;preview()}
- const query41=()=>'?v=43&map='+chosen+query17()+'&level='+level+'&style='+stylePick.value
+ const query41=()=>'?v=44&map='+chosen+query17()+'&level='+level+'&style='+stylePick.value
  $('share41').onclick=async()=>{
   const input=$('url41')
   input.value=location.origin+location.pathname+query41();input.hidden=false;input.select()
@@ -3015,7 +3049,7 @@ if(lobby){
    open.textContent=i+' ／ '+(config?config.label:'未儲存')
    save.textContent=config?'覆寫':'儲存'
   }
-  open.onclick=()=>{if(config)location.href=location.pathname+config.query.replace(/^\?v=\d+/,'?v=43')}
+  open.onclick=()=>{if(config)location.href=location.pathname+config.query.replace(/^\?v=\d+/,'?v=44')}
   save.onclick=()=>{
    try{
     const label=maps[chosen].name+' · '+levels[level]+' · '+styles40[Number(stylePick.value)]
@@ -3025,7 +3059,7 @@ if(lobby){
   }
   box.appendChild(open);box.appendChild(save);$('slots41').appendChild(box);fill()
  }
- let go=ai=>location.href=location.pathname+'?v=43&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level+'&style='+stylePick.value:'')
+ let go=ai=>location.href=location.pathname+'?v=44&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level+'&style='+stylePick.value:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
