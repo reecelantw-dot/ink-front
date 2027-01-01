@@ -246,3 +246,27 @@ test('relay checkpoints and naval score persist',`
  return g.mission.count===200
 `,Boolean)
 test('new maps connect islands, deposits and sea lanes',`return [5,6].map(i=>{let g=game(i),m=maps[i];return [m.name,...[false,true].map(sea=>{let nav=mesh(g,sea),targets=g.flags.filter(f=>f.sea===sea);if(!sea)targets.push(...m.isles.slice(0,2),...g.ore);else targets.push({x:510,y:20},{x:510,y:656});return targets.map(f=>[passable(m,sea,f),nav.nearest(f).region])})]})`,r=>r.every(([,land,water])=>[land,water].every(path=>path.every(([open,region])=>open&&region===path[0][1]))))
+test('automatic reinforcement quotas and manual override',`const g=game();g.cash[0]=50000;add(g,0,5,100,300);add(g,0,6,170,250);add(g,0,6,100,250)
+order(g,0,{quota:4,branch:1});produce(g,0)
+const count=()=>g.units.filter(u=>!u.t&&ground(u)).length
+const first=count();g.units.splice(g.units.findIndex(u=>!u.t&&ground(u)),1);produce(g,0)
+const second=count();for(let f of own(g,0,6))f.cool=0
+order(g,0,{quota:0,branch:1});produce(g,0);const third=count();order(g,0,{build:2})
+return [first,second,third,count()]`,r=>r.join()==='4,4,4,5')
+test('scouts use observed positions only',`let g=game(2,1,rules17(true)),hq=own(g,1,0)[0],basePoint={x:hq.x,y:hq.y}
+const scout=own(g,0,2)[0]
+function target(){
+ const v=sight17(g,0);recon36(g,0,v)
+ const {x,y}=objectiveHQ(g,0,v);return [x,Math.round(y)]
+}
+hq.y+=219
+let a=target();Object.assign(scout,basePoint)
+let b=target();hq.y-=438;let c=target()
+scout.y=hq.y;let d=target();scout.x=150;hq.y+=438;let e=target()
+return [a,b,c,d,e]`,r=>r[0][1]===338&&r[1][1]===r[2][1]&&r[3][1]===119&&r[4][1]===119)
+test('find relocated HQ on each map under fog',`return maps.map((m,i)=>{const g=game(i,1,rules17(true)),h=own(g,1,0)[0],home=m.isles[1];g.units=g.units.filter(u=>u.k===0)
+let y=home.y+home.h-25
+while(!valid(g,1,{build:0,x:h.x,y},h)&&y>home.y+100)y-=5
+h.y=y;add(g,0,1,home.x-40,home.y);const u=g.units.at(-1);u.hp=u.max=100000;order(g,0,{mode:1})
+let tick=0;while(tick<450&&!sight17(g,0).seen.has(h.id)){step(g);tick++}
+return [i,tick]})`,r=>r.every(([,ticks])=>ticks<450))
