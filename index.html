@@ -127,7 +127,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
  #roster{min-height:0}
 }
 </style>
-<main><header><h1>墨線前哨 <small>INK FRONT / 13</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=13'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 14</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=14'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -427,7 +427,6 @@ function manage(g,t,b){
  }
  if(b.action==='move'&&relocate(g,u,b)){
   u.x=b.x;u.y=b.y;u.moveAt=g.tick+200
-  if(u.k===8)for(const v of own(g,t,4))if(v.home===u.id&&!v.cargo){v.mine=-1;v.cd=0}
  }
 }
 function reason(g,t,k,grid){
@@ -471,16 +470,20 @@ function launch(g,f,k){
  if(k===4)u.home=f.id
  f.cool=(cycles[f.k]||10)*10;f.last=g.tick
 }
+function dropSites(g,t){
+ return ready(g,t,4).concat(own(g,t,0))
+}
 function haul(g,u,depots){
- const active=depots||ready(g,u.t,4)
- const home=active.find(v=>v.id===u.home)||active[0]
- if(!home)return
+ const active=depots||dropSites(g,u.t)
+ if(!active.length)return
+ const home=active.reduce((a,b)=>dist(u,b)<dist(u,a)?b:a)
+ if(u.cargo)u.home=home.id
  const fleet=own(g,u.t,4)
  let ore=g.ore[u.mine]
  if(!u.cargo&&(!ore||ore.left<loadSize)){
   u.cd=0
   // Keep a route for the whole trip. Spread trucks when two deposits are close.
-  const cost=o=>dist(o,home)+fleet.filter(v=>v!==u&&!v.cargo&&g.ore[v.mine]===o).length*90
+  const cost=o=>Math.min(...active.map(v=>dist(o,v)))+fleet.filter(v=>v!==u&&!v.cargo&&g.ore[v.mine]===o).length*90
   ore=g.ore.filter(o=>o.t===u.t&&o.left>=loadSize).sort((a,b)=>cost(a)-cost(b))[0]
   u.mine=g.ore.indexOf(ore)
   if(!ore)return
@@ -697,7 +700,7 @@ function step(g){
  }
  if(structure(u.k)&&(u.k!==9||u.wait||!power(g,u.t).live.has(u.id)))continue
  if(u.k===4){
-  if(!depots[u.t])depots[u.t]=ready(g,u.t,4)
+  if(!depots[u.t])depots[u.t]=dropSites(g,u.t)
   haul(g,u,depots[u.t]);continue
  }
  u.cd--
@@ -788,7 +791,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=13&play=1&map='+chosen+'#'+id
+$('link').value=location.origin+location.pathname+'?v=14&play=1&map='+chosen+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1297,7 +1300,7 @@ function unitSheet(k){
  const stats=[['生命值',Math.round(health[id]*(1+bonus(g,sample)))],['攻擊力',attack(g,sample)||'—'],['攻擊距離',range[id]||'—'],['移動速度',speed[id]?speed[id]*10+' / 秒':'固定'],['攻擊 CD',delay[id]?delay[id]/10+' 秒':'—'],['耗電',loadMW[site]]]
  html+='<section>'+stats.map(([label,n])=>'<div>'+label+' <b>'+n+'</b></div>').join('')+'</section>'
  if(army(sample))html+='<div>需求 T'+tierFor(id)+' · '+branches[branch(id)]+' Lv.'+g.labs[t].lv[branch(id)]+' · 對建築另乘 0.65</div>'
- if(!damage[id])return html+(id===4?'自動採礦，每趟帶回 $65。':'為基地供電，不生產兵種。')
+ if(!damage[id])return html+(id===4?'每趟 $65，自動送往最近的已供電精煉廠或 HQ。':'為基地供電，不生產兵種。')
  const types=[1,2,3,11,12,14,15,16,9,0,13,4]
  function row(label,incoming,test,risk){
   const groups=new Map()
@@ -1535,7 +1538,7 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=13&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=14&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
