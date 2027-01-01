@@ -199,7 +199,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 30</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=30'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 31</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=31'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -453,17 +453,22 @@ const stages20=[
  ['守住航道','碎星海的船團即將通過。沿岸建造船廠，用驅逐艦護航。','同一海上據點連守 30 秒',6,0,2,0,1500,true],
  ['三路合圍','三叉港有五處據點。用海軍分散敵軍，再從橋面接應。','同時控制至少三點，持續 35 秒',8,1,1,2,1500,true],
  ['松嶺夜哨','敵軍正向山口集結。建立雷達網，以交叉火力掩護基地。','擊毀 18 個敵軍單位，並維持 HQ 至少 60% 耐久',8,1,0,1,1500,true],
- ['黑石終潮','最後一條補給線穿過中央島。部署潮汐船塢，研發 T3。','啟動潮汐護盾後，連守中央 A 點 30 秒',12,2,2,0,2000,true]
+ ['黑石終潮','最後一條補給線穿過中央島。部署潮汐船塢，研發 T3。','啟動潮汐護盾後，連守中央 A 點 30 秒',12,2,2,0,2000,true],
+ ['三站接力','北島發報後，交由中央艦隊接力，再傳到南島。已完成的站點不會倒退。','依序連守 A、E、D 各 15 秒',10,1,1,0,1500,true],
+ ['白帆封鎖','援軍從三條航線進港。每控制一個海點，每秒累積一分，失守保留積分。','控制海點 C、D 或 E，累積 120 航線分',12,2,2,1,2000,true]
 ]
 function setup20(i){
  const [,,,minutes,level,side,bot,funds,fog]=stages20[i]
  const rules=rules17(fog,minutes,0,funds)
- rules.sides=[side,bot];rules.stage=i;rules.minutes=minutes
+ rules.sides=[side,bot];rules.stage=i;rules.minutes=minutes;rules.cap=i===6?60:i===5?45:30
  return game(i,level,rules)
 }
+const relay31=[0,4,3]
 function objective20(g){
  const m=g.mission,i=g.rules.stage,flags=g.flags,held=flags.filter(f=>f.v===30).length
  const h=own(g,0,0)[0],dur=h?h.hp/h.max:0
+ if(i===5)return [m.count>=450,m.count>=450?'接力完成':'第 '+(1+Math.floor(m.count/150))+' 站 · '+'AED'[Math.floor(m.count/150)]+' 點 '+Math.floor(m.count%150/10)+' / 15 秒']
+ if(i===6)return [m.count>=1200,'航線 '+Math.floor(m.count/10)+' / 120 分']
  if(i===0)return [g.mined[0]>=1300&&held>0,'採礦 $'+g.mined[0]+' / 1,300 · 據點 '+held]
  if(i===1){const best=Math.max(...m.chain);return [best>=300,'同一海點 '+Math.floor(best/10)+' / 30 秒']}
  if(i===2)return [m.count>=350,'控制 '+held+' / 3 點 · '+Math.floor(m.count/10)+' / 35 秒']
@@ -474,6 +479,11 @@ function finish20(g){
  const m=g.mission,i=g.rules.stage
  if(i===1)g.flags.forEach((f,j)=>m.chain[j]=f.sea&&f.v===30?m.chain[j]+1:0)
  if(i===2)m.count=g.flags.filter(f=>f.v===30).length>=3?m.count+1:0
+ if(i===5){
+  const leg=Math.floor(m.count/150)
+  if(leg<3)m.count=g.flags[relay31[leg]].v===30?m.count+1:leg*150
+ }
+ if(i===6)m.count=Math.min(1200,m.count+g.flags.filter(f=>f.sea&&f.v===30).length)
  if(i===4)m.count=g.batteries[0].uses&&g.tick>=g.batteries[0].due&&g.flags[0].v===30?m.count+1:0
  if(objective20(g)[0]){g.win=0;g.result=stages20[i][0]+'達成'}
  else if(g.tick>=g.rules.minutes*600){g.win=1;g.result='任務逾時'}
@@ -1291,7 +1301,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=30&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=31&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -2222,7 +2232,7 @@ $('wide').onclick=()=>{
 }
 selectTab(0)
 t=guest?1:0;g=game(chosen,level,settings17)
-if(solo&&/^[0-4]$/.test(params.get('stage'))){g=setup20(+params.get('stage'));chosen=g.map;level=g.level}
+if(solo&&/^[0-6]$/.test(params.get('stage'))){g=setup20(+params.get('stage'));chosen=g.map;level=g.level}
 let latency19=null,ping19=null,stalled19=false
 const clock19=tick=>Math.floor(tick/600)+':'+String(Math.floor(tick/10)%60).padStart(2,'0')
 let rate19=1,frames19=0,frameStart19=performance.now(),fps19=0,autoOK19=true,saveId19=id
@@ -2274,12 +2284,12 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=30&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=31&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
  const slot=params.get('resume')
- if(/^(stage[0-4]\.)?(manual|auto)$/.test(slot)){
+ if(/^(stage[0-6]\.)?(manual|auto)$/.test(slot)){
   const saved=read19(slot)||(!slot.startsWith('stage')&&params.has('map')?read19('stage'+chosen+'.'+slot):null)
   if(saved){
    g=saved.world;g.corps??=[corps21(),corps21()];saveId19=saved.id;chosen=g.map;level=g.level
@@ -2505,6 +2515,13 @@ function guide23(w){
  }else if(i===2){
   fraction=m.count/350
   hint=held>=3?'守住三點，少於三點重新計時':'還差 '+(3-held)+' 點，試著從海上包抄'
+ }else if(i===5){
+  fraction=m.count/450
+  hint=['陸軍集結北島 A 點','海軍集結中央 E 點','陸軍集結南島 D 點'][Math.floor(m.count/150)]||'接力完成'
+ }else if(i===6){
+  fraction=m.count/1200
+  const rate=w.flags.filter(f=>f.sea&&f.v===30).length
+  hint=rate?'每秒 +'+rate+' 分 · 維持現況還需 '+Math.ceil((1200-m.count)/(rate*10))+' 秒':'派遣艦隊奪取海點，失守保留積分'
  }else if(i===3){
   fraction=w.report[0].kills/18
   const h=own(w,0,0)[0]
@@ -2610,7 +2627,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=30&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=31&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2620,8 +2637,8 @@ function end20(){
  let msg=stages20[i][0]+'　'+'★'.repeat(stars)+'☆'.repeat(3-stars)+' ／ '+clock19(g.tick)
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
- $('next20').hidden=false;$('next20').textContent=i===4?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=30&book=1'}
+ $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=31&book=1'}
 }
 solo19()
 if(lobby){
@@ -2636,13 +2653,13 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=30&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=31&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
   Array.from($('stages20').children).forEach((el,j)=>el.className=i===j?'picked':'')
   const [title,text,goal,mins,lv,faction,enemy,money,fog]=stages20[i]
-  setText('brief20',maps[i].name+' · '+mins+' 分 · '+levels[lv]+' · $'+money+'\n'+factions18[faction].name+' 對 '+factions18[enemy].name+' · '+(fog?'迷霧開':'迷霧關')+'\n'+text+'\n目標 ／ '+goal+'。摧毀敵方 HQ 也可過關。\n★ 過關　★ 剩餘 25% 時間　★ HQ 90%'+(all20[i]?'\n最快 '+clock19(all20[i].best):''))
+  setText('brief20',maps[i].name+' · 兵力 '+(i===6?60:i===5?45:30)+' · '+mins+' 分 · '+levels[lv]+' · $'+money+'\n'+factions18[faction].name+' 對 '+factions18[enemy].name+' · '+(fog?'迷霧開':'迷霧關')+'\n'+text+'\n目標 ／ '+goal+'。摧毀敵方 HQ 也可過關。\n★ 過關　★ 剩餘 25% 時間　★ HQ 90%'+(all20[i]?'\n最快 '+clock19(all20[i].best):''))
   setText('mapnote','行動 0'+(i+1)+' ／ '+title+' · '+goal)
  }
  stages20.forEach(([name],i)=>{
@@ -2674,7 +2691,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=30&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=31&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
