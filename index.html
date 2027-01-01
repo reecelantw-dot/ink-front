@@ -126,8 +126,16 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
  #ops #projects{grid-template-columns:repeat(2,1fr)}
  #roster{min-height:0}
 }
+#orders15{border-block:1px dashed #22263677;padding:5px 0;margin:4px 0}
+#cmd15{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+#orders15 button{font: bold 13px monospace;padding:5px 0;margin:0;text-align:center;border:1px solid #22263688}
+#orders15 button[aria-pressed=true]{background:#204ca8;color:#fff}
+#orders15 small{display:block;font-size:12px;line-height:1.5;margin-top:3px}
+#orders15 footer{display:flex;gap:4px;margin-top:4px}
+#orders15 footer button{flex:1}
+#brief #choices button{padding:7px;margin:3px 0}
 </style>
-<main><header><h1>墨線前哨 <small>INK FRONT / 14</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=14'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 15</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=15'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -145,7 +153,7 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <div id="ops"><div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
 <div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
 <div id="stats"></div><div id="help"></div>
-<div id="orders"><b>02 ／ 建設與增援</b>
+<section id="orders15"><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer></section><div id="orders"><b>02 ／ 建設與增援</b>
 <div id="tabs" role="tablist" aria-label="指揮選單"></div>
 <div id="roster" role="tabpanel"><div id="build"></div><div id="buy"></div></div></div>
 <button id="automatic">自動增援</button><span id="count"></span>
@@ -169,7 +177,24 @@ const maps=[
  {name:'碎星海',desc:'小島短橋 · 雙海區',y:344,w:146,h:183,mines:[[-70,-58],[72,66]],posts:[[407,330,68,72],[612,330,68,72]],water:[[478,112],[540,557]],chain:true},
  {name:'三叉港',desc:'三路長橋 · 大型主島',y:338,w:180,h:278,mines:[[6,-195],[89,116],[-85,98]],posts:[[510,112,108,87],[510,326,124,94],[510,544,102,88]],water:[[332,603],[688,603]]}
 ]
+maps.push(
+ {name:'松嶺狹道',desc:'密林分流 · 雙峰夾道',y:330,w:189,h:255,mines:[[-92,-114],[58,162]],posts:[[510,202,123,109],[510,466,114,104]],water:[[376,60],[646,610]],chain:true,cover:[[52,-52,25,0],[-55,46,31,1],[89,62,22,1],[-88,-32,20,0]],middle:[[510,140,26,1],[510,530,23,0]]},
+ {name:'黑石群礁',desc:'山脊阻射 · 海軍迂迴',y:345,w:160,h:238,mines:[[5,-170],[-81,107],[79,124]],posts:[[510,339,135,125]],water:[[401,118],[619,559]],cover:[[47,52,24,1],[-52,-62,24,0],[72,-74,22,1],[-70,34,21,0]],middle:[[458,337,23,1],[566,354,22,0]]})
+function blocked(m,p,pad=0){
+ return m.rocks.some(o=>(p.x-o.x)**2+(p.y-o.y)**2<(o.r+pad)**2)
+}
+function cuts(m,a,b,peaks=false){
+ const x=b.x-a.x,y=b.y-a.y
+ for(const o of m.rocks){
+  if(peaks&&!o.high)continue
+  const t=Math.max(0,Math.min(1,((o.x-a.x)*x+(o.y-a.y)*y)/(x*x+y*y||1)))
+  if((a.x+x*t-o.x)**2+(a.y+y*t-o.y)**2<o.r*o.r)return true
+ }
+ return false
+}
 for(let m of maps){
+ m.rocks=(m.middle||[]).map(([x,y,r,high])=>({x,y,r,high}))
+ for(const [dx,dy,r,high] of m.cover||[])for(const side of [0,1])m.rocks.push({x:side?836-dx:184+dx,y:m.y+dy,r,high})
  m.isles=[{x:184,y:m.y,w:m.w,h:m.h},{x:836,y:m.y,w:m.w,h:m.h},...m.posts.map(([x,y,w,h])=>({x,y,w,h}))]
  m.roads=(m.chain?[[0,2],[2,3],[3,1]]:m.posts.flatMap((_,i)=>[[0,i+2],[1,i+2]])).map(pair=>pair.map(i=>m.isles[i]))
 }
@@ -181,6 +206,7 @@ function onRoad([a,b],p,width=16){
 function passable(m,sea,p){
  if(p.x<8||p.x>1012||p.y<8||p.y>672)return false
  if(sea)return !m.isles.some(o=>oval(o,p,-7)<1)
+ if(blocked(m,p))return false
  return m.isles.some(o=>oval(o,p,3)<=1)||m.roads.some(r=>onRoad(r,p))
 }
 // A finer navigation mesh retains the narrow passages between islands.
@@ -192,7 +218,7 @@ function mesh(g,sea){
  const idx=p=>Math.round(p.y/size)*stride+Math.round(p.x/size)
  for(let y=size;y<=672;y+=size)for(let x=size;x<=1012;x+=size){
  let p={x,y,n:cells.length}
- if(passable(map,sea,p)&&(sea?map.isles.every(o=>oval(o,p,-10)>=1):map.isles.some(o=>oval(o,p,7)<=1)||map.roads.some(r=>onRoad(r,p,12)))){cells.push(p);byId.set(idx(p),p)}
+ if((sea||!blocked(map,p,4))&&passable(map,sea,p)&&(sea?map.isles.every(o=>oval(o,p,-10)>=1):map.isles.some(o=>oval(o,p,7)<=1)||map.roads.some(r=>onRoad(r,p,12)))){cells.push(p);byId.set(idx(p),p)}
  }
  for(let p of cells){
  p.links=[]
@@ -277,6 +303,7 @@ function clearLine(map,sea,a,b){
  let f=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)))
  return (x+f*dx)**2+(y+f*dy)**2>=1
  })
+ if(map.rocks.length&&cuts(map,a,b))return false
  // An island and each bridge capsule are convex. Only sample crossings.
  for(const o of map.isles)if(oval(o,a,4.5)<=1&&oval(o,b,4.5)<=1)return true
  for(const r of map.roads)if(onRoad(r,a,14.5)&&onRoad(r,b,14.5))return true
@@ -326,12 +353,16 @@ function record(){
  return {firstHit:0,points:0,captures:0,kills:0,lost:0,buildings:0,hq:0,airKills:0,damage:Array(17).fill(0),built:Array(17).fill(0),down:Array(17).fill(0),killsBy:Array(17).fill(0)}
 }
 function game(map=0,level=1){
- let m=maps[map],g={map,level,units:[],seq:0,cash:[1000,1000],labs:[lab(),lab()],auto:[true,true],ore:[],mined:[0,0],report:[record(),record()],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
+ let m=maps[map],g={map,level,orders:[0,1].map(()=>({mode:0,x:0,y:0,save:true})),units:[],seq:0,cash:[1000,1000],labs:[lab(),lab()],auto:[true,true],ore:[],mined:[0,0],report:[record(),record()],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
  for(let t of [0,1]){
  let {x,y}=m.isles[t],d=t?-1:1
  for(let [dx,dy] of m.mines)g.ore.push({x:x+d*dx,y:y+dy,t,left:oreCap})
  add(g,t,0,x,y)
- for(let i=-1;i<=1;i++)add(g,t,i?1:2,x+d*90,y+i*55)
+ for(let i=-1;i<=1;i++){
+   let p={x:x+d*90,y:y+i*55}
+   if(blocked(m,p,4))p=mesh(g,false).nearest(p)
+   add(g,t,i?1:2,p.x,p.y)
+  }
  }
  return g
 }
@@ -443,6 +474,7 @@ function reason(g,t,k,grid){
 function valid(g,t,b,ignore=null){
  let m=maps[g.map],o=m.isles[t]
  if(!Number.isFinite(b.x)||!Number.isFinite(b.y)||b.x<24||b.x>996||b.y<35||b.y>649)return false
+ if(blocked(m,b,22))return false
  let f=oval(o,b)
  return (dock(b.build)?Math.abs(f-1)<.122:oval(o,b,24*buildingScale)<=1)&&
  g.units.every(u=>u===ignore||!base(u)||dist(u,b)>=69*buildingScale)&&g.ore.every(v=>dist(v,b)>36)
@@ -464,6 +496,7 @@ function launch(g,f,k){
  }else{
  p.x-=25*Math.cos(a);p.y-=25*Math.sin(a)
  }
+ if(!air({k})&&!ship({k})&&!passable(maps[g.map],false,p))p=mesh(g,false).nearest(f)
  g.report[f.t].built[k]++
  add(g,f.t,k,p.x,p.y)
  let u=g.units[g.units.length-1]
@@ -489,8 +522,10 @@ function haul(g,u,depots){
   if(!ore)return
  }
  const goal=u.cargo?home:ore,lane=(fleet.indexOf(u)-1)*12
- u.a=Math.atan2(goal.y+lane-u.y,goal.x-u.x)
- if(Math.hypot(goal.x-u.x,goal.y+lane-u.y)>(u.cargo?42:12)){
+ const dest={x:goal.x,y:goal.y+lane}
+ const m=maps[g.map],way=m.rocks.length?route(g,u,dest):dest
+ u.a=Math.atan2(way.y-u.y,way.x-u.x)
+ if(dist(dest,u)>(u.cargo?42:12)||cuts(m,u,goal)){
   u.x+=speed[4]*Math.cos(u.a);u.y+=speed[4]*Math.sin(u.a)
  }else if(u.cargo){
   g.cash[u.t]+=u.cargo;g.mined[u.t]+=u.cargo;u.cargo=0;u.mine=-1
@@ -500,6 +535,16 @@ function haul(g,u,depots){
 }
 function order(g,t,b){
  if(!b||g.win>=0)return
+ if(Number.isInteger(b.mode)){
+  if(b.mode<0||b.mode>4)return
+  const d=g.orders[t]
+  if(b.mode===3){
+   if(!Number.isFinite(b.x)||!Number.isFinite(b.y)||b.x<8||b.x>1012||b.y<8||b.y>672||blocked(maps[g.map],b))return
+   d.x=Math.round(b.x);d.y=Math.round(b.y)
+  }
+  d.mode=b.mode;return
+ }
+ if(typeof b.save==='boolean'){g.orders[t].save=b.save;return}
  if(b.action)return manage(g,t,b)
  if(typeof b.auto==='boolean'){g.auto[t]=b.auto;return}
  if(b.power){
@@ -604,6 +649,14 @@ function ai(g){
  g.bot=true
  if(g.win>=0||g.tick<[100,0,0][g.level]||(g.tick-[100,0,0][g.level])%[80,30,15][g.level])return
  const plan=strategy(g)
+ const team=g.units.filter(u=>army(u)&&u.t===1),hq=own(g,1,0)[0]
+ const allies=team.filter(u=>u.hp>.5*u.max).length,foes=g.units.filter(u=>!u.t&&army(u))
+ const danger=foes.some(v=>dist(v,hq)<205)
+ const flag=g.flags.filter(f=>!f.sea&&f.v>=0).sort((a,b)=>dist(a,hq)-dist(b,hq))[0]
+ const mode=danger?2:team.length>=4&&allies*2<team.length?4:
+  allies>=Math.max(5,foes.length+2)&&(!flag||g.tick>900)?1:
+  flag&&g.level>0&&allies>=4&&g.tick%400<120?3:0
+ order(g,1,{mode,x:flag?.x,y:flag?.y})
  g.policy=plan
  if(own(g,1,4).length<3&&!reason(g,1,4))order(g,1,{build:4})
  commandBase(g,plan)
@@ -670,12 +723,17 @@ function mission(g,u,foes){
  }
  return enemy
 }
+function approach(g,u,p){
+ if(air(u))return p
+ const nav=mesh(g,ship(u))
+ return nav.nearest(p,nav.nearest(u).region)
+}
 function guard(g){return g.tick<2400?8:g.tick<3600?18:g.tick<4800?36:0}
 function step(g){
  if(g.win>=0)return
  g.tick++;upkeep(g,0);upkeep(g,1);produce(g,0);produce(g,1);g.shots=g.shots.filter(s=>--s.life)
  for(let f of g.flags){
- let a=g.units.filter(u=>(f.sea?ship(u):ground(u))&&dist(u,f)<59),weight=t=>a.some(u=>u.t===t&&u.k===2)?3:Number(a.some(u=>u.t===t)),v=weight(0)-weight(1)
+ let a=g.units.filter(u=>(f.sea?ship(u):ground(u))&&!u.back&&dist(u,f)<59),weight=t=>a.some(u=>u.t===t&&u.k===2)?3:Number(a.some(u=>u.t===t)),v=weight(0)-weight(1)
  const prev=f.v
  f.v=Math.max(-30,Math.min(30,f.v+v))
  if(prev!==f.v&&Math.abs(f.v)===30)g.report[+(f.v<0)].captures++
@@ -710,6 +768,7 @@ function step(g){
   if(v.t===u.t||v.hp<=0)continue
   const dx=u.x-v.x,dy=u.y-v.y,limit=reach+(base(v)?26*buildingScale:0)
   if(dx*dx+dy*dy>=limit*limit)continue
+  if(!air(u)&&!air(v)&&u.k!==3&&u.k!==16&&maps[g.map].rocks.length&&cuts(maps[g.map],u,v,true))continue
   const mult=factor(u,v)
   if(!mult)continue
   const score=dist(u,v)/mult-(army(v)?44:0)-(antiAir&&air(v)?190:0)
@@ -717,7 +776,26 @@ function step(g){
  }
  // Infantry press the objective under fire. Do not anchor ships on distant shore targets.
  let press=(u.k===2||ship(u)&&z&&base(z))&&g.flags.some(f=>f.sea===ship(u)&&f.v!==(u.t?-30:30))
- let fire=!!z,m=(!fire||press)&&army(u)?mission(g,u,g.units.filter(v=>v.t!==u.t&&v.hp>0&&factor(u,v)>0)):null
+ let fire=!!z,m=(!fire||press)&&army(u)&&!g.orders[u.t].mode&&!u.back?mission(g,u,g.units.filter(v=>v.t!==u.t&&v.hp>0&&factor(u,v)>0)):null
+ if(army(u)){
+  const d=g.orders[u.t],hq=own(g,u.t,0)[0]
+  if(d.mode===4||d.save&&u.hp<=u.max*.3)u.back=true
+  else if(u.back&&(!d.save||u.hp>=u.max*.9))u.back=false
+  if(u.back||d.mode){
+   assignGoal(g,u,-1)
+   const returning=u.back||d.mode===2
+   const target=returning?hq:d.mode===3?d:own(g,1-u.t,0)[0]
+   const site=returning&&ship(u)?g.units.filter(v=>v.t===u.t&&dock(v.k)&&!v.wait&&v.hp>0).sort((a,b)=>dist(u,a)-dist(u,b))[0]||hq:target
+   const goal=approach(g,u,site)
+   const near=dist(u,goal)<(u.back?43:d.mode===2?102:34)
+   if(u.back){
+    fire=false;u.pass=0
+    if(near&&g.tick%5===0)u.hp=Math.min(u.max,u.hp+Math.ceil(u.max*.04))
+   }
+   m=near||d.mode===1&&fire?null:goal
+   if(m&&u.k===12&&d.mode!==1){u.pass=0;fire=false}
+  }
+ }
  let ox=u.x,oy=u.y
  if(m&&!air(u))m=route(g,u,m)
  if(u.k===12&&u.pass>0){
@@ -754,7 +832,7 @@ function step(g){
    const loss=g.report[z.t];loss.lost++;loss.down[z.k]++
   }
  }
- if(u.k===12)u.pass=16
+ if(u.k===12&&[0,1].includes(g.orders[u.t].mode))u.pass=16
  g.shots.push({x:u.x,y:u.y,X:z.x,Y:z.y,t:u.t,k:u.k,life:u.k===16?12:3})
  if(!z.k&&z.hp<=0){g.win=u.t;return}
  }}
@@ -782,7 +860,7 @@ const params=new URLSearchParams(location.search)
 const guest=/^#ink-[a-f0-9]{32}$/.test(location.hash)
 const lobby=!guest&&params.get('play')!=='1'
 const solo=!lobby&&!guest&&params.get('solo')==='1'
-let chosen=['0','1','2'].includes(params.get('map'))?Number(params.get('map')):0
+let chosen=maps.some((_,i)=>String(i)===params.get('map'))?Number(params.get('map')):0
 let level=['0','1','2'].includes(params.get('level'))?Number(params.get('level')):1
 let moving=0,placing=0,cursor=null,paused=false
 $('brief').hidden=!lobby;$('ops').hidden=lobby
@@ -791,7 +869,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=14&play=1&map='+chosen+'#'+id
+$('link').value=location.origin+location.pathname+'?v=15&play=1&map='+chosen+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -847,6 +925,18 @@ function terrain(index){
  for(let dy of [-15,-12,12,15])line(0,dy,n,dy)
  for(let i=0;i<n;i+=11){line(i,-15,i+3,-12);line(i,12,i+3,15)}
  c.setLineDash([9,7]);c.lineWidth=1;line(0,0,n,0);c.restore()
+ }
+ for(const o of m.rocks){
+  c.save();c.translate(o.x,o.y);c.scale(o.r/25,o.r/25);c.strokeStyle=ink;c.lineWidth=1.35
+  c.fillStyle=paper;c.beginPath();c.arc(0,0,25,0,7);c.fill();c.setLineDash([2,3]);c.stroke();c.setLineDash([])
+  if(o.high){
+   line(-24,12,-4,-24,9,-4,14,-13,26,13,-24,12);line(-13,-7,-6,-12,-2,-8,1,-13)
+   for(let i=0;i<8;i++)line(-5+i*1.8,-17+i*3,-12+i*1.7,-6+i*2)
+   line(-22,16,14,17);line(-9,20,8,21)
+  }else for(const [x,y] of [[0,-9],[-13,2],[13,1],[0,12]]){
+   line(x,y-13,x-9,y+4,x+8,y+4,x,y-13);line(x,y-6,x,y+10);line(x-6,y+1,x,y-5,x+6,y+1)
+  }
+  c.restore()
  }
  c.strokeStyle='#64779d38';c.lineWidth=.6
  for(let i=0;i<1020;i+=20){line(i,0,i,680);line(0,i,1020,i)}
@@ -1068,6 +1158,7 @@ function fieldInfo(u){
  if(u.wait)s+='<div>施工 '+Math.floor(100*(1-u.wait/u.total))+'% · 剩 '+sec(u.wait)+'</div>'+bar(1-u.wait/u.total,ink)
  else if(blocked)s+='<b class="risk">'+blocked+' · 暫停運作</b>'
  if(u.repair)s+='<div>維修中 · 每秒 $2 ／ +6 HP</div>'
+ if(u.back)s+='<div>撤退整補中</div>'
  if(army(u))s+='<div>'+branches[branch(k)]+' Lv.'+g.labs[side].lv[branch(k)]+' · 擊毀 '+(u.kills||0)+' · '+('★'.repeat(stars(u))||'新兵')+'</div>'
  if(damage[k]){
   s+='<div>攻擊力 <b>'+attack(g,u)+'</b>　射程 <b>'+range[k]+'</b></div>'
@@ -1150,7 +1241,61 @@ const mobile=$('motion').getContext('2d')
 mobile.scale(1.5,1.5);mobile.lineJoin=mobile.lineCap='round'
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
 let nextPaint=0,lastTick=-1,previous=new Map(),motionFrame=0
+let fxTime=-1,fxMap=-1,seen15=new Map(),smoke15=[],blasts15=[]
+function updateFx(){
+ if(fxTime>g.tick||fxMap!==g.map||lobby){seen15.clear();blasts15=[];fxTime=-1}
+ if(fxTime===g.tick)return
+ const next=new Map()
+ smoke15=[]
+ let hit=false,boom=false
+ for(const u of g.units){
+  const prev=seen15.get(u.id)
+  if(prev&&prev.hp>u.hp)hit=true
+  if(u.hp>0){
+   next.set(u.id,{x:u.x,y:u.y,hp:u.hp,site:base(u)})
+   if(u.hp<u.max*.62&&!u.wait)smoke15.push(u)
+  }
+ }
+ for(const [id,p] of seen15)if(!next.has(id)&&(!p.site||g.shots.some(s=>dist({x:s.X,y:s.Y},p)<35))){
+  blasts15.push({...p,born:g.tick});boom=true
+ }
+ blasts15=blasts15.filter(b=>g.tick-b.born<7).slice(-16)
+ if(!lobby&&fxTime>=0){if(boom)sound15(2);else if(hit)sound15(1)}
+ seen15=next;fxTime=g.tick;fxMap=g.map
+}
+function inkFx(alpha){
+ c.save()
+ const d=g.orders[t]
+ if(!lobby&&d.mode===3){
+  c.strokeStyle=colors[t];c.lineWidth=2
+  line(d.x,d.y,d.x,d.y-39,d.x+24,d.y-32,d.x,d.y-24)
+  c.setLineDash([4,4]);ring(d.x,d.y,32);c.setLineDash([])
+ }
+ for(const u of smoke15){
+  const a=(g.tick+alpha+u.id)%12/12
+  c.strokeStyle=ink;c.globalAlpha=.65;c.lineWidth=1.6
+  line(u.x-8,u.y-10,u.x-2,u.y-4,u.x-5,u.y,u.x+2,u.y+6)
+  for(let i=0;i<3;i++){
+   const f=(a+i/3)%1
+   c.globalAlpha=.82*(1-f)
+   ring(u.x+6+f*9+Math.sin(f*9)*4,u.y-10-f*36,2+6*f)
+  }
+  if(u.hp<u.max*.3){c.globalAlpha=.85;c.strokeStyle=colors[1];line(u.x,u.y-5,u.x+3,u.y-19-a*5,u.x+6,u.y-10,u.x+11,u.y-15,u.x+8,u.y-5)}
+ }
+ for(const b of blasts15){
+  const f=Math.min(1,(g.tick-b.born+alpha)/7),r=(b.site?55:34)*Math.sqrt(f)
+  c.globalAlpha=1-f;c.strokeStyle=ink;c.lineWidth=1.6
+  ring(b.x,b.y,r);ring(b.x+2,b.y-2,r*.85)
+  for(let i=0;i<13;i++){
+   let a=i*2.4+b.born,x=Math.cos(a)*r,y=Math.sin(a)*r
+   c.strokeStyle=i%3?ink:colors[1]
+   line(b.x+x*.24,b.y+y*.24,b.x+x*1.35,b.y+y*1.35,b.x+x*.75-y*.14,b.y+y*.75+x*.14)
+  }
+ }
+ c.restore()
+}
 function updateMotion(){
+ updateFx()
  const actors=[],planes=[],next=new Map()
  for(const u of g.units){
   if(base(u))continue
@@ -1184,8 +1329,10 @@ function paintMotion(actors,alpha){
   const pos=previous.get(u.id)
   u.x=u.oldX+(pos.x-u.oldX)*alpha;u.y=u.oldY+(pos.y-u.oldY)*alpha
   unit(u)
+  if(u.back){c.save();c.strokeStyle=colors[u.t];label('+',u.x+12,u.y-15,16);c.restore()}
   if(stars(u)){c.save();c.strokeStyle=colors[u.t];label('★'.repeat(stars(u)),u.x-11,u.y-20,12);c.restore()}
  }
+ inkFx(alpha)
  for(let s of g.shots){c.strokeStyle=colors[s.t]
  if(s.k===16){
  let f=Math.max(0,1-(s.life+1-alpha)/12)
@@ -1193,7 +1340,10 @@ function paintMotion(actors,alpha){
  line(-12,0,11,0,-4,-9,0,0,-4,9,11,0);line(-9,-4,-9,4);c.restore()
  if(s.life>2)continue
  }else{if(s.k===15)c.setLineDash([5,4]);line(s.x,s.y,s.X,s.Y);c.setLineDash([])}
- for(let i=0;i<8;i++)line(s.X,s.Y,s.X+14*Math.cos(i*2.35),s.Y+14*Math.sin(i*2.35))}
+ const radius=6+5*((s.k===16?3:4)-s.life+alpha)
+ c.save();c.globalAlpha=Math.min(1,(s.life+1-alpha)/3);ring(s.X,s.Y,radius*.48)
+ for(let i=0;i<8;i++)line(s.X,s.Y,s.X+radius*Math.cos(i*2.35),s.Y+radius*Math.sin(i*2.35))
+ c.restore()}
  
 
  }finally{c=board}
@@ -1203,14 +1353,14 @@ function draw(){
  // Ignore mobile positions unless infantry change the capture marker.
  const staticKey=JSON.stringify([g.map,sel[0],g.flags.map(f=>f.v),g.ore.map(o=>o.left),
  g.units.filter(base).map(u=>[u.id,u.k,u.t,u.x,u.y,u.hp,u.max,u.wait,u.total,u.repair,u.off,u.priority,Math.ceil(u.cool/10),u.k===9?u.a:0]),
- g.flags.map(f=>f.sea?0:g.units.reduce((mask,u)=>u.k===2&&dist(u,f)<59?mask|(1<<u.t):mask,0))])
+ g.flags.map(f=>f.sea?0:g.units.reduce((mask,u)=>!u.back&&u.k===2&&dist(u,f)<59?mask|(1<<u.t):mask,0))])
  if(boardKey!==staticKey){
  boardKey=staticKey
  terrain(g.map)
  c.drawImage(bg,0,0,1020,680)
  g.flags.forEach((f,i)=>{c.strokeStyle=f.v?colors[+(f.v<0)]:ink;c.lineWidth=1.5;c.setLineDash([5,5]);ring(f.x,f.y,59);c.setLineDash([]);box(f.x-16,f.y-16,32,32);label('ABCDE'[i],f.x-7,f.y+8,24);c.lineWidth=4;c.beginPath();c.arc(f.x,f.y,52,-1.57,-1.57+Math.abs(f.v)*Math.PI/15);c.stroke()})
  for(let f of g.flags){
- let troops=g.units.filter(u=>u.k===2&&dist(u,f)<59&&!f.sea)
+ let troops=g.units.filter(u=>!u.back&&u.k===2&&dist(u,f)<59&&!f.sea)
  if(troops.length&&!troops.some(v=>v.t!==troops[0].t)&&Math.abs(f.v)<30){
  c.save();c.strokeStyle=colors[troops[0].t];label('×3',f.x+20,f.y-20,14);c.restore()
  }
@@ -1247,6 +1397,45 @@ function draw(){
 }
 function mine(){return g.units.filter(u=>u.t===t&&army(u))}
 function point(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*1020/r.width,y:(e.clientY-r.top)*680/r.height}}
+let aiming=false,ac=null,audible=false,noiseBuffer,lastSound=-500
+const tips15=['自動佔點，遭襲時支援基地','向敵方 HQ 推進，沿途接戰','回防 HQ，艦隊守港','各軍種前往旗標附近可通行處','全軍停火，返回 HQ 或港口整補']
+function sound15(type){
+ if(!audible||!ac)return
+ const now=ac.currentTime,big=type===2
+ if(type===1&&now-lastSound<.13)return
+ lastSound=now
+ const gain=ac.createGain(),src=ac.createBufferSource(),lp=ac.createBiquadFilter()
+ src.buffer=noiseBuffer
+ lp.type='lowpass';lp.frequency.value=[2600,1300,620][type]
+ gain.gain.setValueAtTime([.065,.13,.28][type],now)
+ const end=now+[.06,.16,.52][type]
+ gain.gain.exponentialRampToValueAtTime(.0001,end)
+ src.connect(lp);lp.connect(gain);gain.connect(ac.destination);src.start(now);src.stop(end)
+ const tone=ac.createOscillator(),env=ac.createGain()
+ tone.frequency.setValueAtTime([800,182,98][type],now)
+ tone.frequency.exponentialRampToValueAtTime([480,58,32][type],end)
+ env.gain.value=big?.09:.045;env.gain.exponentialRampToValueAtTime(.0001,end)
+ tone.connect(env);env.connect(ac.destination);tone.start();tone.stop(end)
+}
+$('audio15').onclick=()=>{
+ if(!window.AudioContext){setText('audio15','不支援音效');return}
+ if(!ac){
+  ac=new AudioContext()
+  noiseBuffer=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
+  const data=noiseBuffer.getChannelData(0)
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ }
+ ac.resume();audible=!audible
+ setText('audio15','音效 ／ '+(audible?'開':'關'));sound15(0)
+}
+const commands15=Array.from($('cmd15').children)
+commands15.forEach((el,mode)=>el.onclick=()=>{
+ if(!live||paused||g.win>=0)return
+ moving=placing=0;aiming=mode===3&&!aiming
+ if(mode!==3)q.push({mode})
+ sound15(0);render()
+})
+$('save15').onclick=()=>{if(live&&!paused)q.push({save:!g.orders[t].save})}
 cv.onpointerdown=e=>{if(lobby)return;cv.setPointerCapture(e.pointerId);start=end=point(e);if(g)scheduleOverlay()}
 cv.onpointermove=e=>{
  if(lobby||!g)return
@@ -1268,6 +1457,13 @@ window.addEventListener('scroll',leaveField,true)
 cv.oncontextmenu=e=>e.preventDefault()
 cv.onpointerup=e=>{
  if(!start||!g)return
+ if(aiming&&!placing){
+  const p=point(e);start=end=null
+  if(e.button===2)aiming=false
+  else if(!live||paused||blocked(maps[g.map],p)||p.x<8||p.x>1012||p.y<8||p.y>672){setText('hint15','這裡無法集結，請點選開闊處');return}
+  else{q.push({mode:3,x:p.x,y:p.y});aiming=false;sound15(0)}
+  render();return
+ }
  let p=point(e),d=u=>Math.hypot(p.x-u.x,p.y-u.y),h=g.units.filter(u=>d(u)<(base(u)?38*buildingScale:20)).sort((a,b)=>d(a)-d(b))[0]
  if(placing){
  if(e.button===2)moving=placing=0
@@ -1283,7 +1479,7 @@ cv.onpointerup=e=>{
 $('automatic').onclick=()=>q.push({auto:!g.auto[t]})
 $('toggle').onclick=()=>q.push({power:sel[0]})
 $('boost').onclick=()=>q.push({power:sel[0],boost:true})
-onkeydown=e=>{if(e.key==='Escape'){sel=[];moving=placing=0;render()}}
+onkeydown=e=>{if(e.key==='Escape'){aiming=false;sel=[];moving=placing=0;render()}}
 $('reset').onclick=()=>q.push({reset:true})
 const dossier=document.createElement('div')
 dossier.id='dossier'
@@ -1477,6 +1673,13 @@ function render(){
  if(lobby){preview();return}
  let map=maps[g.map]
  setText('mapnote',map.name+"　"+(solo?levels[g.level]+" AI":"雙人對戰")+"　島上 "+map.posts.length+" 點 · 海上 "+map.water.length+" 點")
+ if(placing||!live||g.win>=0)aiming=false
+ const cmd=g.orders[t]
+ commands15.forEach((b,i)=>b.setAttribute('aria-pressed',String((aiming?3:cmd.mode)===i)))
+ setText('hint15',aiming?'點選戰場插旗 · Esc 取消':tips15[cmd.mode])
+ setText('save15','殘血撤退 '+(cmd.save?'開':'關'))
+ $('save15').title='血量 ≤30% 回補，恢復至 90% 歸隊'
+ cv.style.cursor=aiming?'crosshair':''
  let r={voted:votes[t]}
  $('state').style.color=colors[t];setText('state',['藍軍','紅軍'][t]+' ／ '+(g.win>=0?(g.win===t?'勝利！':'戰敗'):(paused?'暫停中':live?(solo?'對戰 AI':'交戰中'):message)))
  setText('cash','$'+g.cash[t])
@@ -1523,7 +1726,7 @@ function render(){
 function preview(){
  g=game(chosen,level)
  $('state').textContent='戰前部署'
- $('mapnote').textContent='島上據點 '+maps[chosen].posts.length+'　海上據點 '+maps[chosen].water.length+'　每方礦區 '+maps[chosen].mines.length+'　／　陸軍走橋，艦隊從橋下通過。'
+ $('mapnote').textContent='島上據點 '+maps[chosen].posts.length+'　海上據點 '+maps[chosen].water.length+'　每方礦區 '+maps[chosen].mines.length+'　／　陸軍走橋，艦隊從橋下通過。'+(maps[chosen].rocks.length?' 林、山禁建禁行，山擋直射。':'')
  $('explain').textContent=['緩衝 10 秒，每 8 秒決策，每 20 秒增援一批。','每 3 秒決策，依敵軍與據點調整生產。','每 1.5 秒決策，快速補礦車、反制與增援。'][level]
  for(let [i,b] of Array.from($('choices').children).entries())b.className=i===chosen?'picked':''
  for(let [i,b] of Array.from($('levels').children).entries())b.className=i===level?'picked':''
@@ -1538,7 +1741,7 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=14&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=15&play=1&map='+chosen+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -1551,8 +1754,8 @@ function apply(side,b){
 }
 // Version 12: one ordered stream per connection. Full states are only sent
 // when a baseline is missing. Never store networking data on simulation objects.
-const protocol=12
-const fields12=['cd','x','y','a','hp','cool','wait','goal','max','last','cargo','mine','home','priority','off','repair','delivered','moveAt','kills','pass','period','taken','total']
+const protocol=15
+const fields12=['cd','x','y','a','hp','cool','wait','goal','max','last','cargo','mine','home','priority','off','repair','delivered','moveAt','kills','pass','period','taken','total','back']
 function slotsFor(world,ballot){
  // Bind fixed-shape data once per match. No client-provided object paths.
  const refs=[]
@@ -1563,7 +1766,7 @@ function slotsFor(world,ballot){
    else refs.push([obj,key,v])
   }
  }
- slots(world,['seq','cash','auto','mined','win','report'])
+ slots(world,['seq','cash','auto','orders','mined','win','report'])
  slots(ballot)
  for(const o of world.ore)slots(o,['left'])
  for(const f of world.flags)slots(f,['v'])
