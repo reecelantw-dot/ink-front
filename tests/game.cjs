@@ -270,3 +270,27 @@ while(!valid(g,1,{build:0,x:h.x,y},h)&&y>home.y+100)y-=5
 h.y=y;add(g,0,1,home.x-40,home.y);const u=g.units.at(-1);u.hp=u.max=100000;order(g,0,{mode:1})
 let tick=0;while(tick<450&&!sight17(g,0).seen.has(h.id)){step(g);tick++}
 return [i,tick]})`,r=>r.every(([,ticks])=>ticks<450))
+test('named flag hold resets on loss',`return maps.map((m,i)=>[0,1].map(t=>{
+ const rules=rules17(true,0,3);rules.zone=t?m.posts.length:0
+ const g=game(i,1,rules),flag=zone42(g)
+ g.score[1-t]=700;flag.v=t?-30:30
+ for(let n=0;n<599;n++)finish17(g)
+ if(g.win!==-1||g.hold[t]!==599)throw Error('early')
+ flag.v=0;finish17(g);if(g.hold[t])throw Error('reset')
+ flag.v=t?-30:30;for(let n=0;n<600;n++)finish17(g)
+ return g.win
+}))`,r=>r.every(pair=>pair.join()==='0,1'))
+test('radar scan power, cost and recovery',`const g=game(0,1,rules17(true)),enemy=own(g,1,0)[0],p={scan43:true,x:enemy.x,y:enemy.y}
+const see=()=>sight17(g,0).seen.has(enemy.id)
+order(g,0,p);const initial=g.cash[0];add(g,0,5,180,330);add(g,0,35,190,350);const radar=g.units.at(-1)
+const a=see();order(g,0,p);const b=see();order(g,0,p);const cash=g.cash[0]
+radar.off=true;const c=see();radar.off=false;g.tick=80;const d=see()
+g.tick=600;order(g,0,p);return [initial,a,b,cash,c,d,see(),g.cash[0]]`,r=>r.join()==='1000,false,true,900,false,false,true,800')
+test('late cancellation and partial research refund',`let g=game();g.cash[0]=2000;let p;for(let x=50;x<300&&!p;x+=5)for(let y=120;y<560;y+=8)if(valid(g,0,{build:5,x,y})){p={build:5,x,y};break}
+order(g,0,p);const site=g.units.at(-1),cancel={action:'cancelSite',site:site.id}
+order(g,1,cancel);if(!g.units.includes(site))throw Error('enemy')
+site.wait=0;order(g,0,cancel);if(!g.units.includes(site))throw Error('late')
+site.wait=site.total;order(g,0,cancel);order(g,0,cancel);let x=g.cash[0]
+order(g,0,{action:'research',index:0});let j=g.labs[0].job;j.left=j.total/2
+let b={action:'cancelLab',index:0,level:j.level}
+order(g,0,b);order(g,0,b);return [x,g.cash[0],g.labs[0].job]`,r=>r[0]===2000&&r[1]===1825&&r[2]===null)
