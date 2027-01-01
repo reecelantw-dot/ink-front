@@ -143,6 +143,10 @@ let els={},document={getElementById:id=>els[id]||(els[id]=el()),querySelector:()
  for(let n of [150,500]){H.cmd({reserve:n});G.cmd({reserve:n});G.step();send(G,H)}
  check(H.world().orders[1].reserve===300,'immediate')
  for(let n of [150,500]){H.step();sync();check(H.world().orders.every(d=>d.reserve===n),'throttle')}
+ for(let i=0;i<20;i++){G.cmd({reserve:i===19?800:150});G.step();send(G,H)}
+ for(let i=0;i<25;i++){H.step();sync();G.step();send(G,H)}
+ check(H.world().orders[1].reserve===800,'burst')
+ G.cmd({reserve:500});G.step();send(G,H);H.step();sync()
  let tick=H.world().tick;for(let j=0;j<12;j++)H.step()
  check(H.world().tick===tick+4,'lag pause');sync();H.step();sync()
  G.fake();G.events.close();H.events.close()
