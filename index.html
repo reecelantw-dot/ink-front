@@ -204,6 +204,15 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #budget19 select{color:#204ca8;background:#fffdf3;padding:4px;font:bold 13px monospace;border:1px solid #22263690}
 #line19[hidden],#factory19[hidden],#resume19[hidden]{display:none}
 #mode20{display:flex;gap:4px}#mode20 button{flex:1;font-size:14px;padding:7px 0}
+#brief #random41{width:auto;float:right;font-size:13px;margin:0;padding:5px}
+#brief #choices{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#brief #choices button{font-size:14px;overflow-wrap:anywhere;text-align:left;margin:1px 0;padding:6px}
+#brief #choices em{font-size:12px;line-height:1.55}
+#presets41{border-bottom:1px dashed #204ca8;margin:5px 0;padding:4px 0;color:#204ca8}
+#slots41>div{display:grid;grid-template-columns:1fr 60px;gap:5px}
+#brief #presets41 button{padding:5px;font-size:13px;margin:3px 0}
+#brief #url41{width:100%;box-sizing:border-box;font-size:12px}
+#presets41 small{font-size:12px}
 #brief #stages20 button{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:9px;margin:5px 0}
 #stages20 i{font:bold 13px monospace;letter-spacing:1px}
 #style40{font:inherit;color:#204ca8;background:#fffdf3;border:1px solid;padding:4px;margin-left:8px}
@@ -220,7 +229,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 40</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">戰術暫停</button> <button id="undo37" hidden>復原</button> <button id="back" onclick="location.href=location.pathname+'?v=40'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 41</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">戰術暫停</button> <button id="undo37" hidden>復原</button> <button id="back" onclick="location.href=location.pathname+'?v=41'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><button id="pin39" hidden>追蹤詳情</button><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -240,7 +249,9 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 陸軍沿橋爭奪島上據點，軍艦可穿越橋下航道，爭奪海上據點。每控制一點每秒增加 $5。空軍跨區支援，不佔點。摧毀敵方 HQ 即獲勝。<br>
 驅逐艦與直升機反潛，潛水艇專攻艦艇和船廠，對航母特別有效。航母每 3 秒攻擊一次，射程 270，需要驅逐艦防空反潛。戰鬥機和砲塔克制空軍，直升機打擊裝甲，自走砲擅長拆建築。<br>
 每座設施獨立倒數，供電後自動生產指定兵種，預設保留 $300，可在增援選單調整。選取專屬工廠或一般生產建築後按「單廠手動」，即可只暫停該廠的自動採購，仍會充能和倒數。斷電不會召回已出動的部隊。</details></div><aside>
-<div id="brief" hidden><details id="archive32" hidden><summary id="summary32">戰報簿</summary><div id="list32"></div></details><div id="resume19" hidden><b>繼續單人戰局</b><button hidden id="auto19"></button><button hidden id="manual19"></button></div><div id="mode20"><button id="free20">自訂戰局</button><button id="story20">戰役手冊</button></div><div id="missions20" hidden><h2>潮線行動</h2><div id="stages20"></div><article id="brief20"></article><div id="slots22"></div><button id="deploy20">重新出發 →</button></div><div id="custom20"><h2>選擇戰場</h2><div id="choices"></div><fieldset id="rules17"><legend>交戰規則</legend>
+<div id="brief" hidden><details id="archive32" hidden><summary id="summary32">戰報簿</summary><div id="list32"></div></details><div id="resume19" hidden><b>繼續單人戰局</b><button hidden id="auto19"></button><button hidden id="manual19"></button></div><div id="mode20"><button id="free20">自訂戰局</button><button id="story20">戰役手冊</button></div><div id="missions20" hidden><h2>潮線行動</h2><div id="stages20"></div><article id="brief20"></article><div id="slots22"></div><button id="deploy20">重新出發 →</button></div><div id="custom20"><details id="presets41"><summary>常用設定與分享</summary><div id="slots41"></div>
+<button id="share41">複製設定連結</button><input id="url41" aria-label="自訂戰局設定網址" readonly hidden><small id="status41">設定連結只開啟大廳，不會加入房間。</small></details>
+<h2>選擇戰場 <button id="random41">隨機地圖</button></h2><div id="choices"></div><fieldset id="rules17"><legend>交戰規則</legend>
 <label>我方陣營<select id="side18"></select></label><div id="profile18"></div>
 <label>單人 AI<select id="bot18"></select></label>
 <label><input type="checkbox" id="fog17" checked> 戰爭迷霧</label>
@@ -1403,7 +1414,7 @@ $('pause').onclick=()=>{
  setText('pause',paused?'繼續':'戰術暫停');render()
 }
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=40&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=41&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -2451,7 +2462,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=40&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=41&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2845,7 +2856,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=40&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=41&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2856,7 +2867,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=40&book=1'}
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=41&book=1'}
 }
 solo19()
 if(lobby){
@@ -2872,7 +2883,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=40&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=41&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2909,11 +2920,46 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  const stylePick=$('style40')
+ stylePick.value=String(style40(Number(params.get('style'))))
  stylePick.onchange=()=>setText('styleHelp40',styleTips40[style40(Number(stylePick.value))])
  stylePick.onchange()
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=40&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level+'&style='+stylePick.value:'')
+ function invalidate41(){
+  if(!$('url41').hidden){$('url41').hidden=true;setText('status41','設定已變更，請重新複製。')}
+ }
+ $('custom20').addEventListener('change',invalidate41)
+ $('choices').addEventListener('click',invalidate41)
+ $('levels').addEventListener('click',invalidate41)
+ $('random41').onclick=()=>{invalidate41();chosen=(chosen+1+Math.floor(Math.random()*(maps.length-1)))%maps.length;preview()}
+ const query41=()=>'?v=41&map='+chosen+query17()+'&level='+level+'&style='+stylePick.value
+ $('share41').onclick=async()=>{
+  const input=$('url41')
+  input.value=location.origin+location.pathname+query41();input.hidden=false;input.select()
+  try{await navigator.clipboard.writeText(input.value);setText('status41','已複製大廳設定，不含連線房號。')}
+  catch{setText('status41','請複製上方網址。設定連結不含連線房號。')}
+ }
+ for(let i=1;i<=3;i++){
+  const key='ink-front.preset.'+i,box=document.createElement('div'),open=document.createElement('button'),save=document.createElement('button')
+  let config
+  function fill(){
+   try{config=JSON.parse(localStorage.getItem(key))}catch{config=null}
+   if(!config||typeof config.query!=='string'||!/^\?v=\d+&map=\d+(?:&[a-z]+=\d+)*$/.test(config.query))config=null
+   open.disabled=!config
+   open.textContent=i+' ／ '+(config?config.label:'未儲存')
+   save.textContent=config?'覆寫':'儲存'
+  }
+  open.onclick=()=>{if(config)location.href=location.pathname+config.query.replace(/^\?v=\d+/,'?v=41')}
+  save.onclick=()=>{
+   try{
+    const label=maps[chosen].name+' · '+levels[level]+' · '+styles40[Number(stylePick.value)]
+    localStorage.setItem(key,JSON.stringify({query:query41(),label}))
+    fill();setText('status41','已儲存設定 '+i+'，不含戰局進度。')
+   }catch{setText('status41','無法儲存設定，請檢查瀏覽器空間。')}
+  }
+  box.appendChild(open);box.appendChild(save);$('slots41').appendChild(box);fill()
+ }
+ let go=ai=>location.href=location.pathname+'?v=41&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level+'&style='+stylePick.value:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
