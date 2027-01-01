@@ -164,6 +164,42 @@ $('metrics24').children[2].click();$('cursor24').value=0;$('cursor24').oninput()
 if(!$('legend24').textContent.includes('0:00'))throw Error('slider')
 report('/done',{method:'POST',body:'fog and graph OK'})
 }catch(e){report('/done',{method:'POST',body:e.stack.slice(0,300)})}"""),
+    ("zone", "?test=10", r"""try{
+ if(lobby){
+ $('choices').children[5].click();$('goal17').value=3;$('goal17').onchange()
+ if($('zoneRow42').hidden)throw Error('selector')
+ $('zone42').value=4;$('zone42').onchange();$('launch').click()
+ }else{
+ live=true;render()
+ if(!zone42(g)?.sea||!$('intel17').textContent.includes('E 海點')||!$('link').value.includes('zone=4'))throw Error('zone')
+ zone42(g).v=30;g.hold[0]=599;step(g);render()
+ if(g.win!==0||!g.result.includes('E 海點'))throw Error('result')
+ report('/done',{method:'POST',body:'zone OK'})
+ }
+}catch(e){report('/done',{method:'POST',body:e.stack.slice(0,300)})}"""),
+    ("radar", "?test=11&play=1&solo=1", r"""try{
+ live=true;g=game(0,1,rules17(true))
+ add(g,0,5,180,330);add(g,0,35,190,350)
+ render();$('scan43').click();if(firing18!=='scan')throw Error('aim')
+ const r=mini17.getBoundingClientRect()
+ mini17.onclick({clientX:r.left+r.width*836/1020,clientY:r.top+r.height*310/680})
+ apply(0,q.shift());render()
+ if(!vision17.seen.has(own(g,1,0)[0].id)||!$('scan43').disabled||g.cash[0]!==900||client17(g).scans[0].end)throw Error('sweep')
+ g.tick=80;render();if(vision17.seen.has(own(g,1,0)[0].id))throw Error('end')
+ report('/done',{method:'POST',body:'sweep OK'})
+}catch(e){report('/done',{method:'POST',body:e.stack.slice(0,280)})}"""),
+    ("refund", "?test=12&play=1&solo=1", r"""try{
+ live=true;render();$('pause').click()
+ let p;for(let x=50;x<290&&!p;x+=6)for(let y=120;y<540;y+=6)if(valid(g,0,{build:5,x,y})){p={build:5,x,y};break}
+ plan37(p);sel=[g.units.at(-1).id];render()
+ $('sell').click();$('sell').click()
+ if(g.cash[0]!==1000||own(g,0,5).length)throw Error('construction')
+ projectButtons[0].click();render()
+ $('cancel44').click();$('cancel44').click()
+ if(g.cash[0]!==1000||g.labs[0].job)throw Error('lab')
+ $('undo37').click();if(!g.labs[0].job)throw Error('undo')
+ report('/done',{method:'POST',body:'refund OK'})
+}catch(e){report('/done',{method:'POST',body:e.stack.slice(0,280)})}"""),
 ]
 HOOK = """
 let sentTest=false
@@ -179,6 +215,11 @@ ERRORS = """<script>window.onerror=(m,u,l)=>fetch('/done',{method:'POST',body:m+
 
 
 class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        # Chrome may open a spare socket without sending a request.
+        super().setup()
+        self.connection.settimeout(1.5)
+
     def log_message(self, *_):
         pass
 
