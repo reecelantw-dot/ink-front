@@ -144,6 +144,10 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
  #ops #projects{grid-template-columns:repeat(2,1fr)}
  #roster{min-height:0}
 }
+#prefs35{color:#204ca8;font-size:13px}
+#prefs35 label{display:flex;align-items:center;justify-content:space-between;margin:4px 1px}
+#prefs35 input{width:auto;max-width:52%;padding:0;accent-color:#204ca8}
+#prefs35 select{background:#faf7ec;color:inherit;font:inherit}
 #orders15{border-block:1px dashed #22263677;padding:5px 0;margin:4px 0}
 #scope21{display:flex;gap:3px;margin:5px 0;border-bottom:1px dashed #204ca8;padding-bottom:4px}
 #scope21 button{flex:1;padding:3px 0;font-size:12px;white-space:pre-line}
@@ -207,7 +211,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 34</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=34'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 35</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=35'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -239,7 +243,11 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <article id="task20" hidden><div id="progress23"></div><div id="bar23"><i></i></div><div id="tip23"></div></article><div id="recon17"><canvas id="mini17" width="306" height="204" aria-label="戰術小地圖" title="選擇集結後可在小地圖插旗"></canvas><div id="intel17"></div></div><div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
 <details id="grid28"><summary id="headline28">配電清單</summary><div id="forecast28"></div><div id="loads28"></div></details>
 <div id="stats"></div><div id="help"></div>
-<section id="orders15"><b id="sides18"></b><button id="fire18"></button><div id="scope21"><button>全軍</button><button>陸軍</button><button>空軍</button><button>海軍</button><button id="link21">跟隨<br>全軍</button></div><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer></section><div id="orders"><b>02 ／ 建設與增援</b>
+<section id="orders15"><b id="sides18"></b><button id="fire18"></button><div id="scope21"><button>全軍</button><button>陸軍</button><button>空軍</button><button>海軍</button><button id="link21">跟隨<br>全軍</button></div><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer><details id="prefs35"><summary>畫面與音效設定</summary>
+<label>動態繪圖<select id="rate35"><option value="60">流暢 · 60 FPS</option><option value="30">省電 · 30 FPS</option><option value="0">僅更新戰局</option></select></label>
+<label>煙霧與爆炸<input id="fx35" type="checkbox" checked></label>
+<label>音效音量 <span id="percent35"></span><input id="volume35" type="range" min="0" max="100" step="5"></label>
+<small>僅調整本機。關閉煙霧與爆炸仍保留超級武器預警。</small></details></section><div id="orders"><b>02 ／ 建設與增援</b>
 <div id="tabs" role="tablist" aria-label="指揮選單"></div>
 <div id="roster" role="tabpanel"><div id="build"></div><div id="buy"></div></div></div>
 <div id="budget19"><button id="automatic">自動增援</button><label>保留 <select id="reserve19" aria-label="自動增援保留資金"><option value="0">$0</option><option value="150">$150</option><option value="300">$300</option><option value="500">$500</option><option value="800">$800</option></select></label></div><span id="count"></span>
@@ -1321,7 +1329,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=34&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=35&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1828,6 +1836,22 @@ function setText(id,value){
 // Interpolate visual positions only. The authoritative match still runs at 10 Hz.
 const mobile=$('motion').getContext('2d')
 mobile.scale(1.5,1.5);mobile.lineJoin=mobile.lineCap='round'
+let prefs35={rate:60,fx:true,volume:100},master35=null
+try{
+ const p=JSON.parse(localStorage.getItem('ink-front.preferences'))
+ if(p&&[60,30,0].includes(p.rate)&&typeof p.fx==='boolean'&&Number.isFinite(p.volume)&&p.volume>=0&&p.volume<=100)prefs35={rate:p.rate,fx:p.fx,volume:p.volume}
+}catch{}
+$('rate35').value=prefs35.rate
+$('fx35').checked=prefs35.fx
+$('volume35').value=prefs35.volume
+setText('percent35',prefs35.volume+'%')
+$('rate35').onchange=$('fx35').onchange=$('volume35').oninput=()=>{
+ nextPaint=0
+ prefs35={rate:Number($('rate35').value),fx:$('fx35').checked,volume:Number($('volume35').value)}
+ setText('percent35',prefs35.volume+'%')
+ if(master35)master35.gain.setTargetAtTime(audible?prefs35.volume/100:0,ac.currentTime,.01)
+ try{localStorage.setItem('ink-front.preferences',JSON.stringify(prefs35))}catch{}
+}
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
 let nextPaint=0,lastTick=-1,previous=new Map(),motionFrame=0
 let fxTime=-1,fxMap=-1,seen15=new Map(),smoke15=[],blasts15=[]
@@ -1881,6 +1905,7 @@ function inkFx(alpha){
   line(d.x,d.y,d.x,d.y-39,d.x+24,d.y-32,d.x,d.y-24)
   c.setLineDash([4,4]);ring(d.x,d.y,32);c.setLineDash([])
  }
+ if(!prefs35.fx){c.restore();return}
  for(const u of smoke15){
   const a=(g.tick+alpha+u.id)%12/12
   c.strokeStyle=ink;c.globalAlpha=.65;c.lineWidth=1.6
@@ -1917,7 +1942,7 @@ function updateMotion(){
  }
  actors.push(...planes)
  const begin=performance.now()
- const smooth=g.tick===lastTick+1&&!paused&&live&&g.win<0&&!lobby&&!reducedMotion.matches
+ const smooth=g.tick===lastTick+1&&!paused&&live&&g.win<0&&!lobby&&prefs35.rate>0&&!reducedMotion.matches
  previous=next;lastTick=g.tick
  if(motionFrame)cancelAnimationFrame(motionFrame)
  if(!smooth){motionFrame=0;paintMotion(actors,1);return}
@@ -1926,7 +1951,8 @@ function updateMotion(){
   const alpha=Math.min(1,Math.max(0,(now-begin)*rate19/100))
   if(now>=nextPaint-1||alpha===1){
    paintMotion(actors,alpha)
-   nextPaint=Math.max(nextPaint+1000/60,now+1000/60-4)
+   const interval=1000/Math.max(1,prefs35.rate)
+   nextPaint=Math.max(nextPaint+interval,now+interval-4)
   }
   motionFrame=alpha<1?requestAnimationFrame(frame):0
  }
@@ -2046,7 +2072,7 @@ function show18(){
 let aiming=false,ac=null,audible=false,noiseBuffer,lastSound=-500
 const tips15=['自動佔點，遭襲時支援基地','向敵方 HQ 推進，沿途接戰','回防 HQ，艦隊守港','各軍種前往旗標附近可通行處','停止攻擊，返回 HQ 或港口整補']
 function sound15(type){
- if(!audible||!ac)return
+ if(!audible||!ac||!prefs35.volume)return
  const now=ac.currentTime,big=type===2
  if(type===1&&now-lastSound<.13)return
  lastSound=now
@@ -2056,22 +2082,23 @@ function sound15(type){
  gain.gain.setValueAtTime([.065,.13,.28][type],now)
  const end=now+[.06,.16,.52][type]
  gain.gain.exponentialRampToValueAtTime(.0001,end)
- src.connect(lp);lp.connect(gain);gain.connect(ac.destination);src.start(now);src.stop(end)
+ src.connect(lp);lp.connect(gain);gain.connect(master35);src.start(now);src.stop(end)
  const tone=ac.createOscillator(),env=ac.createGain()
  tone.frequency.setValueAtTime([800,182,98][type],now)
  tone.frequency.exponentialRampToValueAtTime([480,58,32][type],end)
  env.gain.value=big?.09:.045;env.gain.exponentialRampToValueAtTime(.0001,end)
- tone.connect(env);env.connect(ac.destination);tone.start();tone.stop(end)
+ tone.connect(env);env.connect(master35);tone.start();tone.stop(end)
 }
 $('audio15').onclick=()=>{
  if(!window.AudioContext){setText('audio15','不支援音效');return}
  if(!ac){
   ac=new AudioContext()
+  master35=ac.createGain();master35.connect(ac.destination)
   noiseBuffer=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
   const data=noiseBuffer.getChannelData(0)
   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
  }
- ac.resume();audible=!audible
+ ac.resume();audible=!audible;master35.gain.cancelScheduledValues(ac.currentTime);master35.gain.value=audible?prefs35.volume/100:0
  setText('audio15','音效 ／ '+(audible?'開':'關'));sound15(0)
 }
 let scope21=0
@@ -2306,7 +2333,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=34&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=35&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2696,7 +2723,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=34&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=35&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2707,7 +2734,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=34&book=1'}
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=35&book=1'}
 }
 solo19()
 if(lobby){
@@ -2723,7 +2750,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=34&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=35&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2761,7 +2788,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=34&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=35&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
