@@ -157,15 +157,26 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #ops #fire18:disabled{opacity:.85}
 #ops #fire18.ready{color:#bd2735;border:2px double}
 #sides18{font-size:12px;display:block;line-height:1.6}
+#line19{display:flex;align-items:center;gap:8px;min-height:25px;padding:3px 0;font:bold 12px monospace;border-bottom:1px dashed #34364460}
+#signal19{color:#204ca8}#log19{flex:1;text-align:center}#perf19{white-space:nowrap;font-weight:normal}
+#log19.urgent{color:#b42a37}#brief #resume19 button{font-size:13px;padding:7px 5px;line-height:1.45;color:#204ca8;border:1px dashed}
+#resume19{margin-bottom:9px}#save19{color:#204ca8}
+#retry19{background:#204ca8;color:white}
+@media(max-width:700px){#line19{flex-wrap:wrap}#log19{order:3;flex-basis:100%}}
+#budget19{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;font-size:13px}
+#budget19 select{color:#204ca8;background:#fffdf3;padding:4px;font:bold 13px monospace;border:1px solid #22263690}
+#line19[hidden],#factory19[hidden],#resume19[hidden]{display:none}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 18</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=18'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 19</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=19'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
-<button id="toggle">斷電</button> <button id="boost">優先供電</button>
+<button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
 <button id="enhance" hidden>升級</button><button id="repair">維修</button><button id="moveSite">移動</button><button id="sell">出售</button></div>
-<div id="notice"></div><div id="mapnote"></div>
-<details><summary>研發、基地管理與作戰規則</summary>
+<div id="line19"><span id="signal19"></span><span id="log19" role="status"></span><span id="perf19"></span></div><div id="notice"></div><div id="mapnote"></div>
+<details><summary>快捷鍵、存檔與作戰規則</summary>
+1–4 切換建築、陸、空、海，Q/W/E/R/T 切換奪點、強攻、防守、集結、撤退，H 選取指揮部，Esc 取消。單人 P 暫停。<br>
+單人每 10 秒自動儲存，也可手動保留一份進度。新戰局會更新自動存檔，手動存檔只在按下存檔時取代。資料只存在目前瀏覽器。<br>
 開啟迷霧時，雙方共享公開地形和據點狀態。偵察依靠部隊、基地、已控制的據點和通電雷達。雷達可跨山偵察，不能讓直射火力穿山。選擇集結後可在小地圖插旗。<br>
 T2 可建專屬工廠，T3 通電後每 90 秒充能一次，多座共用，不加速。斷電暫停，失去全部專屬工廠則清空。點選超級武器後在可見區域指定目標，雙方會看到 2 秒預警。只影響戰鬥單位，不傷及建築和採礦車。<br>
 T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空母艦。每次只能研發一項。軍種每級提升 12% 生命與攻擊，現役及新兵都適用。<br>
@@ -174,8 +185,8 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 對建築傷害乘 0.65。開局工事保護每棟建築，每秒最多受傷 8 點，第 4 分鐘起 18 點，第 6 分鐘起 36 點，滿 8 分鐘解除。<br>每區礦藏上限 5,000，每秒再生 3。每趟採集 65，不足時礦車會改道或等待。<br>
 陸軍沿橋爭奪島上據點，軍艦可穿越橋下航道，爭奪海上據點。每控制一點每秒增加 $5。空軍跨區支援，不佔點。摧毀敵方 HQ 即獲勝。<br>
 驅逐艦與直升機反潛，潛水艇專攻艦艇和船廠，對航母特別有效。航母每 3 秒攻擊一次，射程 270，需要驅逐艦防空反潛。戰鬥機和砲塔克制空軍，直升機打擊裝甲，自走砲擅長拆建築。<br>
-每座設施獨立倒數，供電後自動生產指定兵種，至少保留 $300。可關閉並手動採購。斷電不會召回已出動的部隊。</details></div><aside>
-<div id="brief" hidden><h2>選擇戰場</h2><div id="choices"></div><fieldset id="rules17"><legend>交戰規則</legend>
+每座設施獨立倒數，供電後自動生產指定兵種，預設保留 $300，可在增援選單調整。選取專屬工廠或一般生產建築後按「單廠手動」，即可只暫停該廠的自動採購，仍會充能和倒數。斷電不會召回已出動的部隊。</details></div><aside>
+<div id="brief" hidden><div id="resume19" hidden><b>繼續單人戰局</b><button hidden id="auto19"></button><button hidden id="manual19"></button></div><h2>選擇戰場</h2><div id="choices"></div><fieldset id="rules17"><legend>交戰規則</legend>
 <label>我方陣營<select id="side18"></select></label><div id="profile18"></div>
 <label>單人 AI<select id="bot18"></select></label>
 <label><input type="checkbox" id="fog17" checked> 戰爭迷霧</label>
@@ -183,13 +194,13 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <label>勝利<select id="goal17"><option value="0">摧毀 HQ</option><option value="1">守住過半據點 60 秒</option><option value="2">累積 600 據點分</option></select></label>
 <label>資金<select id="funds17"><option value="750">$750</option><option value="1000">$1000</option><option value="1500">$1500</option><option value="2000">$2000</option></select></label>
 <small>摧毀 HQ 隨時獲勝。每個據點每秒 1 分，時間到先比積分，再比 HQ 耐久比例，相同則平手。</small></fieldset><b>AI 難度</b><div id="levels" class="levels"></div><div id="explain"></div><button id="launch">單人開戰 →</button><button id="host">雙人開房 · 使用所選地圖</button></div>
-<div id="ops"><div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
+<div id="ops"><button id="retry19" hidden>重新加入</button><div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
 <div id="recon17"><canvas id="mini17" width="306" height="204" aria-label="戰術小地圖" title="選擇集結後可在小地圖插旗"></canvas><div id="intel17"></div></div><div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
 <div id="stats"></div><div id="help"></div>
 <section id="orders15"><b id="sides18"></b><button id="fire18"></button><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer></section><div id="orders"><b>02 ／ 建設與增援</b>
 <div id="tabs" role="tablist" aria-label="指揮選單"></div>
 <div id="roster" role="tabpanel"><div id="build"></div><div id="buy"></div></div></div>
-<button id="automatic">自動增援</button><span id="count"></span>
+<div id="budget19"><button id="automatic">自動增援</button><label>保留 <select id="reserve19" aria-label="自動增援保留資金"><option value="0">$0</option><option value="150">$150</option><option value="300">$300</option><option value="500">$500</option><option value="800">$800</option></select></label></div><span id="count"></span>
 <div id="lab"><div id="labhead"><b id="tier"></b><strong id="study"></strong></div><div id="projects"></div></div><button id="reopen" hidden>戰後統計</button><button id="reset" style="display:none">再戰一局</button>
 </div></aside></section><footer>自動佔點與交戰　／　點設施調電　／　Esc 取消建造 <b>FIELD NOTES　┊　1 vs 1</b></footer></main><dialog id="debrief" aria-labelledby="outcome">
 <div id="results"></div>
@@ -398,7 +409,7 @@ function rules17(fog=false,minutes=0,goal=0,funds=1000){
 }
 const goals17=['摧毀 HQ','過半據點連守 60 秒','先得 600 據點分']
 function game(map=0,level=1,rules=rules17()){
- let m=maps[map],g={map,level,rules,batteries:[battery18(),battery18()],score:[0,0],hold:[0,0],result:"",orders:[0,1].map(()=>({mode:0,x:0,y:0,save:true})),units:[],seq:0,cash:[rules.funds,rules.funds],labs:[lab(),lab()],auto:[true,true],ore:[],mined:[0,0],report:[record(),record()],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
+ let m=maps[map],g={map,level,rules,batteries:[battery18(),battery18()],score:[0,0],hold:[0,0],result:"",orders:[0,1].map(()=>({mode:0,x:0,y:0,save:true,reserve:300})),units:[],seq:0,cash:[rules.funds,rules.funds],labs:[lab(),lab()],auto:[true,true],ore:[],mined:[0,0],report:[record(),record()],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
  for(let t of [0,1]){
  let {x,y}=m.isles[t],d=t?-1:1
  for(let [dx,dy] of m.mines)g.ore.push({x:x+d*dx,y:y+dy,t,left:oreCap})
@@ -542,6 +553,7 @@ function manage(g,t,b){
  }
  const u=g.units.find(v=>v.id===b.site&&v.t===t&&base(v)&&!v.wait&&v.hp>0)
  if(!u)return
+ if(b.action==='manual'&&cycles[u.k]){u.manual=!u.manual;return}
  if(b.action==='upgrade'){
   const cost=upgradeCost(u)
   if(grade(u)>=2||l.tier<grade(u)+2||g.cash[t]<cost)return
@@ -649,6 +661,7 @@ function order(g,t,b){
  }
  if(typeof b.save==='boolean'){g.orders[t].save=b.save;return}
  if(b.action)return manage(g,t,b)
+ if([0,150,300,500,800].includes(b.reserve)){g.orders[t].reserve=b.reserve;return}
  if(typeof b.auto==='boolean'){g.auto[t]=b.auto;return}
  if(b.power){
  let site=g.units.find(u=>u.id===b.power&&u.t===t&&loadMW[u.k]&&!u.wait)
@@ -850,7 +863,7 @@ function wanted(policy,k){
 }
 function produce(g,t){
  const policy=t&&g.bot?g.policy:null
- let grid=power(g,t),budget=policy?policy.reserve:300
+ let grid=power(g,t),budget=policy?policy.reserve:g.orders[t].reserve
  const priority=f=>policy?policy.rank.indexOf(output(f.k)):0
  grid.list.sort((a,b)=>priority(a)-priority(b)||(a.last||0)-(b.last||0))
  let saving=false
@@ -858,7 +871,7 @@ function produce(g,t){
  if(!grid.live.has(f.id))continue
  if(f.cool)f.cool--
  let k=output(f.k)
- if(!cycles[f.k]||tierFor(k)>g.labs[t].tier||f.cool||!g.auto[t])continue
+ if(!cycles[f.k]||tierFor(k)>g.labs[t].tier||f.cool||f.manual||!g.auto[t])continue
  if(t&&g.bot&&g.level===0&&g.tick%200)continue
  if(policy&&!wanted(policy,k))continue
  if(policy&&k===24&&own(g,t,24).length>=Math.min(3,Math.ceil(g.units.filter(v=>v.t===t&&[1,3,22,23,36].includes(v.k)).length/5)))continue
@@ -1133,7 +1146,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=18&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=19&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1545,8 +1558,8 @@ function fieldInfo(u){
   const id=output(k),total=cycleTicks(u),left=u.wait?total:u.cool||0
   s+='<div><span>'+Math.floor((total-left)*100/total)+'%</span>生產 · <b>'+names[id]+'</b></div>'+bar(1-left/total,colors[0])
   s+='<div>生產 CD '+sec(total)+' · 剩 '+sec(left)+'</div>'
-  const manual=k===8||!g.auto[side],full=k===8?own(g,side,4).length>=3:g.units.filter(v=>v.t===side&&army(v)).length>=30
-  const reserve=manual?0:side&&g.policy?g.policy.reserve:300
+  const manual=k===8||u.manual||!g.auto[side],full=k===8?own(g,side,4).length>=3:g.units.filter(v=>v.t===side&&army(v)).length>=30
+  const reserve=manual?0:side&&g.policy?g.policy.reserve:g.orders[side].reserve
   s+=u.wait?'完工後啟動':blocked?'冷卻暫停':left?'冷卻中':full?'已達單位上限':!manual&&side&&g.policy&&!wanted(g.policy,id)?'就緒 · 戰術待命':g.cash[side]<price[id]+reserve?'就緒 · 等待補給':manual?'就緒 · 手動採購':'就緒 · 等待增援'
  }
  return s
@@ -1713,7 +1726,7 @@ function updateMotion(){
  if(!smooth){motionFrame=0;paintMotion(actors,1);return}
  // One motion pass per display frame, even when a network tick arrives mid-frame.
  function frame(now){
-  const alpha=Math.min(1,Math.max(0,(now-begin)/100))
+  const alpha=Math.min(1,Math.max(0,(now-begin)*rate19/100))
   if(now>=nextPaint-1||alpha===1){
    paintMotion(actors,alpha)
    nextPaint=Math.max(nextPaint+1000/60,now+1000/60-4)
@@ -1723,6 +1736,8 @@ function updateMotion(){
  motionFrame=requestAnimationFrame(frame)
 }
 function paintMotion(actors,alpha){
+ const stamp19=performance.now();frames19++
+ if(stamp19-frameStart19>=1000){fps19=Math.round(1000*frames19/(stamp19-frameStart19));frames19=0;frameStart19=stamp19}
  try{
  c=mobile;c.clearRect(0,0,1020,680)
  for(const u of actors){
@@ -1809,7 +1824,8 @@ function mine(){return g.units.filter(u=>u.t===t&&army(u))}
 function point(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*1020/r.width,y:(e.clientY-r.top)*680/r.height}}
 let firing18=false
 function fireAt18(p){
- if(!live||paused||g.win>=0||vision17&&!vision17.has(p))return
+ if(!live||paused||g.win>=0)return
+ if(vision17&&!vision17.has(p)){note19('超級武器需要可見目標，請先偵察',true);return}
  q.push({strike:true,x:p.x,y:p.y});firing18=false;sound15(0);render()
 }
 $('fire18').onclick=()=>{
@@ -1921,10 +1937,22 @@ cv.onpointerup=e=>{
  sel=h?[h.id]:[]
  start=end=null;render()
 }
+$('factory19').onclick=()=>q.push({action:'manual',site:sel[0]})
+$('reserve19').onchange=e=>{if(live&&!paused)q.push({reserve:Number(e.target.value)});e.target.blur()}
 $('automatic').onclick=()=>q.push({auto:!g.auto[t]})
 $('toggle').onclick=()=>q.push({power:sel[0]})
 $('boost').onclick=()=>q.push({power:sel[0],boost:true})
-onkeydown=e=>{if(e.key==='Escape'){firing18=false;aiming=false;sel=[];moving=placing=0;render()}}
+onkeydown=e=>{
+ if(lobby||!live||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||$('debrief').open||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return
+ const k=e.key.toLowerCase()
+ if(k==='escape'){firing18=false;aiming=false;sel=[];moving=placing=0;render();return}
+ if(g.win>=0)return
+ if(k==='p'&&solo){$('pause').click();return}
+ if(k==='h'){aiming=firing18=false;moving=placing=0;sel=own(g,t,0).map(u=>u.id);render();return}
+ if(/^[1-4]$/.test(k)){selectTab(Number(k)-1);return}
+ const i=['q','w','e','r','t'].indexOf(k)
+ if(i>=0&&!paused){firing18=false;commands15[i].click()}
+}
 $('reset').onclick=()=>q.push({reset:true})
 const dossier=document.createElement('div')
 dossier.id='dossier'
@@ -2025,6 +2053,86 @@ $('wide').onclick=()=>{
 }
 selectTab(0)
 t=guest?1:0;g=game(chosen,level,settings17)
+let latency19=null,ping19=null,stalled19=false
+const clock19=tick=>Math.floor(tick/600)+':'+String(Math.floor(tick/10)%60).padStart(2,'0')
+let rate19=1,frames19=0,frameStart19=performance.now(),fps19=0,autoOK19=true,saveId19=id
+const key19=k=>'ink-front.v19.'+k
+function read19(slot){
+ try{
+  const data=JSON.parse(localStorage.getItem(key19(slot)))
+  const w=data?.world
+  if(!w||w.win!==-1||!Number.isSafeInteger(w.tick)||w.tick<0||!Number.isInteger(w.map)||!maps[w.map]||!levels[w.level]||!Array.isArray(w.units)||!Array.isArray(w.flags)||!w.rules.sides.every(n=>[0,1,2].includes(n)))return
+  if(w.units.some(v=>!Number.isInteger(v.k)||!names[v.k]||![0,1].includes(v.t)||!Number.isFinite(v.x)||!Number.isFinite(v.y)))return
+  if(![0,1].every(side=>own(w,side,0).length===1&&w.labs[side].lv.length===4&&w.batteries[side]&&w.report[side]))return
+  return data
+ }catch{return}
+}
+function saveGame19(slot){
+ if(!solo||g.win>=0||!g.tick&&slot==='auto')return
+ try{
+  localStorage.setItem(key19(slot),JSON.stringify({world:g,when:Date.now(),id:saveId19}))
+  autoOK19=true
+  if(slot==='manual')note19('手動存檔完成 · '+clock19(g.tick))
+ }catch{autoOK19=false;note19('無法存檔，請檢查瀏覽器儲存空間',true)}
+}
+function solo19(){
+ $('line19').hidden=lobby
+ $('rate19').hidden=$('save19').hidden=!solo
+ commands15.forEach((btn,i)=>btn.title='QWERT'[i]+' ／ '+tips15[i])
+ $('pause').title='P ／ 暫停與繼續'
+ if(lobby){
+  for(const slot of ['auto','manual']){
+   const saved=read19(slot)
+   if(!saved)continue
+   const w=saved.world,btn=$(slot+'19')
+   btn.hidden=$('resume19').hidden=false
+   btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
+   btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
+   btn.onclick=()=>{location.href=location.pathname+'?v=19&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+  }
+ }
+ if(!solo)return
+ const slot=params.get('resume')
+ if(slot==='manual'||slot==='auto'){
+  const saved=read19(slot)
+  if(saved){
+   g=saved.world;saveId19=saved.id;chosen=g.map;level=g.level
+   paused=true;setText('pause','繼續')
+   note19('已讀取戰局 · 按繼續開戰')
+  }else note19('找不到有效存檔，已建立新戰局',true)
+ }
+ $('save19').onclick=()=>saveGame19('manual')
+ $('save19').title='儲存至此瀏覽器的手動存檔欄，取代上次手動進度'
+ window.addEventListener('pagehide',()=>saveGame19('auto'))
+ window.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame19('auto')})
+}
+let noteUntil19=0,urgent19=false,old19=null
+function note19(msg,urgent=false){
+ if(!urgent&&urgent19&&performance.now()<noteUntil19)return
+ setText('log19',msg);urgent19=urgent
+ $('log19').classList.toggle('urgent',urgent)
+ noteUntil19=performance.now()+4200
+}
+function monitor19(grid){
+ const now=performance.now()
+ if(now>noteUntil19)setText('log19','')
+ const h=own(g,t,0)[0],lab=g.labs[t]
+ const next={world:g,tick:g.tick,hp:h?.hp||0,ok:grid.ok,job:lab.job?.name,flags:g.flags.map(f=>f.v===(t?-30:30)),charged:g.batteries[t].charge>=charge18,enemy:g.batteries[1-t].uses}
+ if(old19&&old19.world===g&&next.tick>=old19.tick){
+  if(next.tick!==old19.tick){
+   next.flags.forEach((v,i)=>{if(v!==old19.flags[i])note19((v?'佔領':'失去控制')+' · 據點 '+'ABCDE'[i],!v)})
+   if(old19.job&&!next.job)note19(old19.job+' 研發完成')
+   if(next.charged&&!old19.charged)note19('超級武器就緒')
+   if(old19.ok&&!next.ok)note19('電力不足 · 部分設施停機',true)
+   if(next.hp<old19.hp)note19('指揮部遭攻擊 · 剩 '+next.hp+' HP',true)
+   if(next.enemy>old19.enemy)note19('敵方發動'+factions18[g.rules.sides[1-t]].skill,true)
+  }
+ }else if(old19){noteUntil19=0;urgent19=false;setText('log19','')}
+ old19=next
+ const demand=grid.list.reduce((a,v)=>a+(v.off?0:loadMW[v.k]),0)
+ setText('signal19',!grid.ok?'缺電 '+(demand-grid.cap)+' MW':solo?(autoOK19?'單人 · 自動存檔':'未能存檔'):stalled19?'同步暫停':live?'連線中':'等待連線')
+ setText('perf19',(paused||!live||g.win>=0?'—':fps19||'…')+' FPS'+(solo?'':latency19===null?' · — ms':' · '+latency19+' ms'))
+}
 let conn,votes=[false,false],last=Date.now(),message='連線中…'
 function battleSummary(g,t){
  const us=g.report[t],them=g.report[1-t],duration=Math.floor(g.tick/10)
@@ -2143,9 +2251,10 @@ function render(){
  show18()
  cv.style.cursor=aiming||firing18?'crosshair':''
  let r={voted:votes[t]}
- $('state').style.color=colors[t];setText('state',['藍軍','紅軍'][t]+' ／ '+(g.win>=0?(g.win===2?'平手':g.win===t?'勝利！':'戰敗'):(paused?'暫停中':live?(solo?'對戰 AI':'交戰中'):message)))
+ $('state').style.color=colors[t];setText('state',['藍軍','紅軍'][t]+' ／ '+(g.win>=0?(g.win===2?'平手':g.win===t?'勝利！':'戰敗'):(paused?'暫停中':live?(stalled19?'同步暫停中':solo?'對戰 AI':'交戰中'):message)))
  setText('cash','$'+g.cash[t])
  let p=power(g,t),trucks=own(g,t,4)
+ monitor19(p);$('save19').disabled=g.win>=0
  if(!live||g.win>=0||paused||(moving?!movement():placing&&reason(g,t,placing)))moving=placing=0
  setText('power','電力 '+p.used+' / '+p.cap)
  $('power').style.color=p.ok?ink:colors[1]
@@ -2159,11 +2268,19 @@ function render(){
  if(focus&&focus.k===16)selectionText+=' · 遠程打擊／需護航 · 射程 270 · 每 3 秒攻擊'
  if(focus&&focus.k===2)selectionText+=' · 奪點 ×3／行進射擊／防空'
  if(focus&&cycles[focus.k]&&!focus.wait)selectionText+=' · '+names[output(focus.k)]+' '+(focus.cool?(focus.cool/10).toFixed(1)+'s':'就緒')
+ if(focus?.manual&&focus.t===t)selectionText+=' · 手動廠'
  setText('inspect',selectionText)
  $('toggle').disabled=$('boost').disabled=!adjustable||!live||paused||g.win>=0
  setText('toggle',focus&&focus.off?'恢復供電':'斷電')
  $('automatic').disabled=!live||paused||g.win>=0
- setText('automatic',g.auto[t]?'自動增援 開 · 保留 $300':'自動增援 關 · 手動採購')
+ setText('automatic',g.auto[t]?'自動增援 開':'自動增援 關')
+ const budget=$('reserve19')
+ budget.disabled=!live||paused||g.win>=0
+ if(document.activeElement!==budget&&budget.value!==String(g.orders[t].reserve))budget.value=String(g.orders[t].reserve)
+ const factory=$('factory19')
+ factory.hidden=!(adjustable&&cycles[focus.k])
+ factory.disabled=!live||paused||g.win>=0
+ if(!factory.hidden)setText('factory19',focus.manual?'恢復跟隨':'單廠手動')
  $('automatic').className=g.auto[t]?'active':''
  setText('notice',moving?'搬遷 '+names[movement().k]+' · 點選本島合法位置，船塢限海岸 · 右鍵或 Esc 取消':placing?(dock(placing)?'請在己方主島海岸兩道虛線之間選址，避開建築和礦區。':'放置'+names[placing]+'，點選圈內陸地，避開礦區與建築。'):!live&&!guest?'選擇單人對戰 AI，或複製連結邀請朋友。':'陸軍沿橋佔島，海軍佔海上據點，空軍跨區支援。摧毀敵方 HQ 獲勝。')
  for(const k of groups11[activeTab]){
@@ -2198,6 +2315,7 @@ function preview(){
  for(let [i,b] of Array.from($('levels').children).entries())b.className=i===level?'picked':''
  draw()
 }
+solo19()
 if(lobby){
  pick18($('side18'),0,$('profile18'));pick18($('bot18'),1)
  for(const [id,key] of [['fog17','fog'],['goal17','goal'],['mins17','minutes'],['funds17','funds']]){
@@ -2213,7 +2331,7 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=18&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=19&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -2221,13 +2339,13 @@ function stop(msg){live=false;message=msg;q=[];render()}
 function apply(side,b){
  if(!b||typeof b!=='object')return
  if(b.reset&&g.win>=0)votes[side]=true
- if(solo&&votes[0]||votes.every(Boolean)){g=game(g.map,g.level,g.rules);votes=[false,false];sel=[];moving=placing=0}
+ if(solo&&votes[0]||votes.every(Boolean)){q.length=0;g=game(g.map,g.level,g.rules);votes=[false,false];sel=[];moving=placing=0}
  else if(live)order(g,side,b)
 }
 // Version 12: one ordered stream per connection. Full states are only sent
 // when a baseline is missing. Never store networking data on simulation objects.
-const protocol=18
-const fields12=['cd','x','y','a','hp','cool','wait','goal','max','last','cargo','mine','home','priority','off','repair','delivered','moveAt','kills','pass','period','taken','total','back','grade','jam','shield']
+const protocol=19
+const fields12=['cd','x','y','a','hp','cool','wait','goal','max','last','cargo','mine','home','priority','off','repair','delivered','moveAt','kills','pass','period','taken','total','back','grade','jam','shield','manual']
 function slotsFor(world,ballot){
  // Bind fixed-shape data once per match. No client-provided object paths.
  const refs=[]
@@ -2334,6 +2452,40 @@ function patchState(r,b){
  g.tick=b.t;r.n=b.n
  return true
 }
+const remote19=[]
+let retry19=0,attempt19=0,outgoing19=null,peer19=null,deadline19=0,hasJoined19=false
+function resetLink19(){
+ old19=null;noteUntil19=0;urgent19=false
+ remote19.length=0;q.length=0;waiting=false
+ stalled19=false;ping19=null;latency19=null
+ lastTick=-1;previous.clear();fxTime=-1;seen15.clear();blasts15=[]
+ aiming=firing18=false;moving=placing=0;sel=[]
+}
+function retryLink19(){
+ if(!guest||!peer19||conn||retry19||outgoing19)return
+ if(attempt19>=6){stop('重連未成功，請按重新加入');$('retry19').hidden=false;return}
+ const delay=Math.min(6000,700*2**attempt19++)
+ stop('戰局暫停 · 重連 '+attempt19+' / 6')
+ retry19=setTimeout(()=>{retry19=0;connect19()},delay)
+}
+function connect19(){
+ if(!guest||!peer19||conn||outgoing19)return
+ $('retry19').hidden=true
+ if(!peer19.open){retryLink19();return}
+ try{
+  const link=peer19.connect(id,{reliable:true,serialization:'json',metadata:{side:settings17.sides[1],version:protocol}})
+  outgoing19=link;deadline19=Date.now()+10000;bind(link)
+ }catch{outgoing19=null;retryLink19()}
+}
+function lost19(ch){
+ if(!ch||conn!==ch&&outgoing19!==ch)return
+ if(conn===ch)conn=null
+ if(outgoing19===ch)outgoing19=null
+ resetLink19();ch.close()
+ if(guest)retryLink19()
+ else stop('戰局暫停 · 等待對手重新加入')
+}
+$('retry19').onclick=()=>{attempt19=0;connect19()}
 let tx=null,rx=null,sent=0,acked=0,epoch=0,waiting=false,heartbeat=0
 function shotVisible17(s,v){
  return !v||v.has(s)&&v.has({x:s.X,y:s.Y})
@@ -2342,7 +2494,7 @@ function shotVisible17(s,v){
 function client17(g,w){
  const v=sight17(g,1)
  if(!v)return g
- if(!w)w={...g,batteries:[battery18(),g.batteries[1]],report:[record(),g.report[1]],labs:[lab(),g.labs[1]],orders:[{mode:0,x:0,y:0,save:true},g.orders[1]],
+ if(!w)w={...g,batteries:[battery18(),g.batteries[1]],report:[record(),g.report[1]],labs:[lab(),g.labs[1]],orders:[{mode:0,x:0,y:0,save:true,reserve:300},g.orders[1]],
   cash:[0,0],auto:[false,false],mined:[0,0],ore:g.ore.map(o=>({...o}))}
  const event=g.batteries[0]
  Object.assign(w.batteries[0],event,{charge:0})
@@ -2379,8 +2531,11 @@ function recover(){
  conn.send({sync:true})
 }
 function receive(b){
- if(b.full){conn=null;stop('房間已滿');return}
+ if(b.full){const old=conn;conn=null;old.close();if(hasJoined19)retryLink19();else{stop('房間已滿');$('retry19').hidden=false}return}
+ if(typeof b.hold19==='boolean'){stalled19=b.hold19;render();return}
+ if(b.probe19){conn.send({reply19:b.probe19});return}
  if(b.pong){
+  if(ping19&&b.echo===ping19){latency19=Math.max(0,Date.now()-ping19);ping19=null}
   if(!waiting&&rx&&b.pong>rx.n)recover()
   return
  }
@@ -2394,6 +2549,7 @@ function receive(b){
    epoch=b.epoch;q=[];sel=[];moving=placing=0;lastTick=-1
   }
   rx=receiver(b);g=rx.g;votes=rx.votes;waiting=false;live=true
+  hasJoined19=true;attempt19=0;stalled19=false
  }else{
   if(waiting||rx&&b.n<=rx.n)return
   try{if(!patchState(rx,b))return recover()}catch{return recover()}
@@ -2402,12 +2558,15 @@ function receive(b){
  render()
 }
 function bind(ch){
- ch.on('error',()=>{if(conn===ch){conn=null;ch.close();stop('連線中斷，請重整')}})
- ch.on('close',()=>{if(conn===ch){conn=null;stop(guest?'已斷線，請重整':'等待朋友重新加入')}})
+ ch.on('error',()=>lost19(ch))
+ ch.on('close',()=>lost19(ch))
  ch.on('open',()=>{
+  if(guest&&peer19&&outgoing19!==ch){ch.close();return}
+  if(!guest&&ch.metadata?.version&&ch.metadata.version!==protocol){ch.send({version:protocol,g:{}});setTimeout(()=>ch.close(),500);return}
   if(!guest&&conn&&conn.open){ch.send({full:true});setTimeout(()=>ch.close(),500);return}
+  resetLink19();outgoing19=null
   conn=ch;last=heartbeat=Date.now();live=!guest
-  tx=rx=null;sent=acked=epoch=0;waiting=false
+  tx=rx=null;sent=acked=epoch=0;waiting=false;if(!guest)hasJoined19=true
   if(!guest){
    if(!g.tick&&ch.metadata&&[0,1,2].includes(ch.metadata.side))g.rules.sides[1]=ch.metadata.side
    snapshot();render()
@@ -2417,24 +2576,35 @@ function bind(ch){
   if(ch!==conn||!b)return
   last=Date.now()
   if(guest){receive(b);return}
+  if(b.reply19&&b.reply19===ping19){latency19=Math.max(0,Date.now()-ping19);ping19=null;return}
   if(Number.isSafeInteger(b.ack)&&b.ack>acked&&b.ack<=sent)acked=b.ack
   if(b.sync){snapshot();return}
-  if(b.ping){ch.send({pong:sent});return}
-  if(b.cmd&&b.epoch===epoch)apply(1,b.cmd)
+  if(b.ping){ch.send({pong:sent,echo:b.ping});return}
+  if(b.cmd&&b.epoch===epoch&&remote19.length<12)remote19.push(b.cmd)
  })
 }
 function networkTick(){
- if(!conn||!conn.open)return
  const now=Date.now()
- if(now-last>15000){
-  const ch=conn;conn=null;ch.close();stop(guest?'連線逾時，請重新加入':'連線逾時，等待對手重新加入');return
- }
+ if(outgoing19&&now>deadline19){lost19(outgoing19);return}
+ if(conn&&!conn.open){lost19(conn);return}
+ if(!conn)return
+ if(now-last>10000){lost19(conn);return}
  if(guest){
-  if(live&&q.length)conn.send({epoch,cmd:q.shift()})
-  if(now-heartbeat>=2000){heartbeat=now;conn.send(waiting?{sync:true}:{ping:true})}
+  if(live&&q.length&&!stalled19)conn.send({epoch,cmd:q.shift()})
+  if(now-heartbeat>=2000){heartbeat=now;ping19=now;conn.send(waiting?{sync:true}:{ping:now})}
  }else if(live){
-  const running=g.win<0||q.length>0
-  if(running){apply(0,q.shift());step(g)}
+  if(now-heartbeat>=2000){heartbeat=now;ping19=now;conn.send({probe19:now})}
+  const lag=sent-acked>=4||conn.dataChannel?.bufferedAmount>65536
+  if(lag!==stalled19){stalled19=lag;conn.send({hold19:lag});render()}
+  if(lag)return
+  const running=g.win<0||q.length>0||remote19.length>0
+  if(running){
+   const world=g
+   apply(0,q.shift())
+   if(g===world)apply(1,remote19.shift())
+   if(world!==g){remote19.length=0;q.length=0}
+   step(g)
+  }
   const prev=sent
   broadcast()
   if(running||prev!==sent)render()
@@ -2443,22 +2613,41 @@ function networkTick(){
 if(lobby){ /* Wait for the player to launch. */ }
 else if(solo){
  live=true;render()
- setInterval(()=>{if(!paused&&(g.win<0||q.length)){apply(0,q.shift());if(g.win<0)ai(g);step(g);render()}},100)
+ const soloTick19=()=>{
+ if(paused||g.win>=0&&!q.length)return
+ apply(0,q.shift())
+ if(g.win<0)ai(g)
+ step(g)
+ if(g.win<0&&g.tick%100===0)saveGame19('auto')
+ if(g.win>=0){try{if(read19('auto')?.id===saveId19)localStorage.removeItem(key19('auto'))}catch{}}
+ render()
+ }
+ let timer19=setInterval(soloTick19,100)
+ $('rate19').onclick=()=>{
+  rate19=rate19===1?2:rate19===2?.5:1
+  clearInterval(timer19);timer19=setInterval(soloTick19,100/rate19)
+  setText('rate19',rate19+'×')
+ }
 }else{
  const lib=document.createElement('script')
  lib.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
  lib.onerror=()=>stop('無法載入連線元件，請重整')
  lib.onload=()=>{
  const peer=guest?new Peer():new Peer(id)
+ peer19=peer
  peer.on('open',()=>{
  $('copy').disabled=false
- if(guest)bind(peer.connect(id,{reliable:true,serialization:'json',metadata:{side:settings17.sides[1]}}))
- else stop('等待對手 · 請分享邀請連結')
+ if(guest){if(!retry19)connect19()}
+ else if(!conn)stop(hasJoined19?'戰局暫停 · 等待對手重新加入':'等待對手 · 請分享邀請連結')
  })
  peer.on('connection',ch=>guest?ch.close():bind(ch))
- peer.on('error',e=>{if(!live)stop(e.type==='peer-unavailable'?'房主不在線，請索取新連結':'連線失敗，請重整或更換網路')})
+ peer.on('error',e=>{
+  if(conn)return
+  if(guest&&outgoing19){lost19(outgoing19);return}
+  if(guest){retryLink19();return}
+  stop('建立房間失敗，請重新整理')
+ })
  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()})
- setTimeout(()=>{if(guest&&!live&&message==='連線中…')stop('連線逾時，請重整或更換網路')},18000)
  setInterval(networkTick,100)
  }
  if(guest){
