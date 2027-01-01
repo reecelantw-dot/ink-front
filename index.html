@@ -71,6 +71,13 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 .playing main>section{margin:7px 0;gap:12px}
 .playing #field{top:4px}
 #ops{font-size:14px}
+#grid28{border-block:1px dashed #204ca877;margin:3px 0;color:#204ca8;font-size:13px}
+#grid28 .low,#headline28.low{color:#b42a37}
+#loads28{max-height:200px;overflow:auto;scrollbar-width:thin}
+#loads28 div{display:grid;grid-template-columns:1fr 44px 44px;gap:3px}
+#loads28 button{font-size:12px;letter-spacing:0;padding:4px 1px;white-space:nowrap;border:1px solid #204ca855}
+#loads28 button:first-child{text-align:left;border:0}
+#loads28 .focus{background:#204ca815;box-shadow:inset 2px 0 #204ca8}
 #ops .funds{display:flex;align-items:center;justify-content:space-between;gap:4px}
 #ops .funds b,#ops #tier,#ops #power{margin:0}
 #ops #power{font:bold 13px monospace}
@@ -192,7 +199,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 27</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=27'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 28</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=28'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -221,6 +228,7 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <small>摧毀 HQ 隨時獲勝。每個據點每秒 1 分，時間到先比積分，再比 HQ 耐久比例，相同則平手。</small></fieldset><b>AI 難度</b><div id="levels" class="levels"></div><div id="explain"></div><button id="launch">單人開戰 →</button><button id="host">雙人開房 · 使用所選地圖</button></div></div>
 <div id="ops"><button id="retry19" hidden>重新加入</button><div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
 <article id="task20" hidden><div id="progress23"></div><div id="bar23"><i></i></div><div id="tip23"></div></article><div id="recon17"><canvas id="mini17" width="306" height="204" aria-label="戰術小地圖" title="選擇集結後可在小地圖插旗"></canvas><div id="intel17"></div></div><div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
+<details id="grid28"><summary id="headline28">配電清單</summary><div id="forecast28"></div><div id="loads28"></div></details>
 <div id="stats"></div><div id="help"></div>
 <section id="orders15"><b id="sides18"></b><button id="fire18"></button><div id="scope21"><button>全軍</button><button>陸軍</button><button>空軍</button><button>海軍</button><button id="link21">跟隨<br>全軍</button></div><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer></section><div id="orders"><b>02 ／ 建設與增援</b>
 <div id="tabs" role="tablist" aria-label="指揮選單"></div>
@@ -1272,7 +1280,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=27&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=28&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -2255,7 +2263,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=27&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=28&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2280,7 +2288,49 @@ function note19(msg,urgent=false){
  $('log19').classList.toggle('urgent',urgent)
  noteUntil19=performance.now()+4200
 }
+function forecast28(g,t,p){
+ let load=0,cap=p.cap,queued=0
+ for(const u of p.list)if(!u.off)load+=loadMW[u.k]
+ for(const u of g.units)if(u.t===t&&u.hp>0&&u.wait){
+  if(u.k===5)cap+=4+grade(u)
+  else if(!u.off&&loadMW[u.k])queued+=loadMW[u.k]
+ }
+ return {load,cap,queued,balance:cap-load-queued}
+}
+let lastGrid28=''
+function panel28(p){
+ const info=forecast28(g,t,p),head=$('headline28')
+ const deficit=info.load-p.cap
+ setText('headline28','配電清單 ／ '+(deficit>0?'缺 '+deficit:'剩 '+(-deficit))+' MW'+(info.balance<0?' · 完工後缺 '+(-info.balance):''))
+ head.classList.toggle('low',deficit>0||info.balance<0)
+ if(!$('grid28').open)return
+ setText('forecast28','需求 '+info.load+' ＋ 施工中 '+info.queued+' ／ 完工總供電 '+info.cap+' MW')
+ const disabled=!live||paused||g.win>=0
+ const key=[disabled,sel[0],...p.list.map(u=>u.id+':'+(u.off?'off':p.live.has(u.id)?'on':'low'))].join(',')
+ if(lastGrid28===key)return
+ lastGrid28=key
+ const box=$('loads28')
+ box.textContent=p.list.length?'':'尚無完工的用電設施'
+ for(const u of p.list){
+  const row=document.createElement('div'),id=u.id
+  const button=(label,fn,lock=false)=>{
+   const b=document.createElement('button');b.textContent=label;b.disabled=lock;b.onclick=fn;row.appendChild(b);return b
+  }
+  const status=u.off?'斷':p.live.has(id)?'供':'缺'
+  const pick=button(names[u.k]+' #'+id+' · '+loadMW[u.k]+' '+status,()=>{
+   moving=placing=0;aiming=firing18=false;sel=[id];render()
+  })
+  pick.title='選取戰場上的'+names[u.k]+' ／ '+loadMW[u.k]+' MW'
+  if(status==='缺')pick.className='low'
+  if(sel[0]===id)row.className='focus'
+  button(u.off?'送電':'斷電',()=>q.push({power:id}),disabled)
+  button('優先',()=>q.push({power:id,boost:true}),disabled).title='送電並排到供電清單最前方'
+  box.appendChild(row)
+ }
+}
+$('grid28').ontoggle=()=>{if(!lobby&&$('grid28').open)panel28(power(g,t))}
 function monitor19(grid){
+ panel28(grid)
  const now=performance.now()
  if(now>noteUntil19)setText('log19','')
  const h=own(g,t,0)[0],lab=g.labs[t]
@@ -2549,7 +2599,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=27&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=28&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2560,7 +2610,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===4?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=27&book=1'}
+ $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=28&book=1'}
 }
 solo19()
 if(lobby){
@@ -2575,7 +2625,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=27&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=28&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2613,7 +2663,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=27&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=28&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
