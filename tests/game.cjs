@@ -174,7 +174,9 @@ let els={},document={getElementById:id=>els[id]||(els[id]=el()),querySelector:()
  check(G.world().batteries[1].charge===w.batteries[1].charge,'sync')
  G.cmd({branch:3,mode:4});G.step();send(G,H);H.step();sync()
  check(G.world().corps[1][2].mode===4&&H.world().corps[1][2].mode===4,'naval command')
+ check(!G.world().history24.length,'fog hides graphs')
  H.world().win=0;H.step();sync()
+ check(G.world().history24.length>0,'release graph at match end')
  H.cmd({reset:true});H.step();sync()
  G.cmd({reset:true});G.step();send(G,H);H.step()
  check(H.out[0].epoch===1&&H.out[0].g.win===-1,'rematch');sync()
@@ -202,3 +204,17 @@ test('branch commands and global override',`
  order(g,0,{mode:1})
  return [start,linked,modes()].join('/')
 `,r=>r==='2,1,4/2,0,4/1,1,1')
+test('retreat under independent orders',`const g=game(),u=g.units.find(u=>!u.t&&army(u));order(g,0,{branch:1,mode:1});u.hp=Math.ceil(u.max*.4);u.back=true;step(g);const first=u.back;u.hp=u.max;step(g);return [u.k,first,u.back]`,r=>r[1]&&!r[2])
+test('AI regroup and release',`
+ const g=game(2,2),hq=own(g,1,0)[0],team=[1,2,3].map(k=>({k,t:1,back:true,hp:20,max:100}))
+ function run(){order(g,1,{mode:0});tactics25(g,team,[],hq,0);return g.corps[1][0].mode}
+ const low=run();team.forEach(u=>u.hp=91)
+ return [low,run()]
+`,r=>r[0]===4&&r[1]!==4)
+test('bounded graph samples with final score',`
+ const g=game()
+ for(let t=0;t<=150000;t+=100){g.tick=t;if(t%(g.interval24||100)===0)sample24(g)}
+ g.mined[1]=650;sample24(g)
+ const h=g.history24
+ return h.length<=361&&h[0][0]===0&&h.at(-1)[0]===150000&&h.at(-1)[2]===650&&h.every((r,i)=>!i||r[0]>h[i-1][0])
+`,Boolean)
