@@ -203,7 +203,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 32</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=32'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 33</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=33'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -1305,7 +1305,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=32&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=33&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -2288,7 +2288,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=32&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=33&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2373,7 +2373,7 @@ function monitor19(grid){
  old19=next
  const demand=grid.list.reduce((a,v)=>a+(v.off?0:loadMW[v.k]),0)
  setText('signal19',!grid.ok?'缺電 '+(demand-grid.cap)+' MW':solo?(autoOK19?'單人 · 自動存檔':'未能存檔'):stalled19?'同步暫停':live?'連線中':'等待連線')
- setText('perf19',(paused||!live||g.win>=0?'—':fps19||'…')+' FPS'+(solo?'':latency19===null?' · — ms':' · '+latency19+' ms'))
+ setText('perf19',(guest&&q.length?'待送 '+q.length+' · ':'')+(paused||!live||g.win>=0?'—':fps19||'…')+' FPS'+(solo?'':latency19===null?' · — ms':' · '+latency19+' ms'))
 }
 let conn,votes=[false,false],last=Date.now(),message='連線中…'
 function battleSummary(g,t){
@@ -2664,7 +2664,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=32&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=33&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2675,7 +2675,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=32&book=1'}
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=33&book=1'}
 }
 solo19()
 if(lobby){
@@ -2691,7 +2691,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=32&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=33&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2729,7 +2729,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=32&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=33&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -2851,9 +2851,14 @@ function patchState(r,b){
  return true
 }
 const remote19=[]
+let issued33=0,done33=0,flow33=false
+function ack33(b){
+ if(Number.isSafeInteger(b.done33)&&b.done33>=done33&&b.done33<=issued33)done33=b.done33
+}
 let retry19=0,attempt19=0,outgoing19=null,peer19=null,deadline19=0,hasJoined19=false
 function resetLink19(){
  old19=null;noteUntil19=0;urgent19=false
+ issued33=done33=0;flow33=false
  remote19.length=0;q.length=0;waiting=false
  stalled19=false;ping19=null;latency19=null
  lastTick=-1;previous.clear();fxTime=-1;seen15.clear();blasts15=[]
@@ -2906,7 +2911,7 @@ function client17(g,w){
 function snapshot(){
  const w=client17(g)
  tx=sender(w,votes);tx.source=g;tx.finished=g.win>=0
- conn.send({version:protocol,n:++sent,epoch,g:w,votes})
+ conn.send({version:protocol,n:++sent,epoch,g:w,votes,done33})
 }
 function broadcast(){
  // Compare with the last *sent* tick. When the link backs up, skip intermediate
@@ -2921,7 +2926,7 @@ function broadcast(){
   client17(g,tx.world)
  }
  const b=changes(tx,sent+1)
- if(b){sent=b.n;conn.send(b)}
+ if(b){sent=b.n;if(done33)b.done33=done33;conn.send(b)}
 }
 function recover(){
  if(waiting)return
@@ -2944,14 +2949,16 @@ function receive(b){
   if(!Number.isSafeInteger(b.n)||b.n<=0||!Array.isArray(b.votes))return recover()
   if(rx&&b.n<=rx.n)return
   if(epoch!==b.epoch){
-   epoch=b.epoch;q=[];sel=[];moving=placing=0;lastTick=-1
+   issued33=done33=0;epoch=b.epoch;q=[];sel=[];moving=placing=0;lastTick=-1
   }
+  flow33=Number.isSafeInteger(b.done33)
   rx=receiver(b);g=rx.g;votes=rx.votes;waiting=false;live=true
   hasJoined19=true;attempt19=0;stalled19=false
  }else{
   if(waiting||rx&&b.n<=rx.n)return
   try{if(!patchState(rx,b))return recover()}catch{return recover()}
  }
+ ack33(b)
  conn.send({ack:rx.n})
  render()
 }
@@ -2978,7 +2985,7 @@ function bind(ch){
   if(Number.isSafeInteger(b.ack)&&b.ack>acked&&b.ack<=sent)acked=b.ack
   if(b.sync){snapshot();return}
   if(b.ping){ch.send({pong:sent,echo:b.ping});return}
-  if(b.cmd&&b.epoch===epoch&&remote19.length<12)remote19.push(b.cmd)
+  if(b.cmd&&b.epoch===epoch&&remote19.length<12)remote19.push({cmd:b.cmd,id:b.id33})
  })
 }
 function networkTick(){
@@ -2988,8 +2995,10 @@ function networkTick(){
  if(!conn)return
  if(now-last>10000){lost19(conn);return}
  if(guest){
-  if(live&&q.length&&!stalled19)conn.send({epoch,cmd:q.shift()})
-  if(now-heartbeat>=2000){heartbeat=now;ping19=now;conn.send(waiting?{sync:true}:{ping:now})}
+  if(live&&q.length&&!stalled19&&(!flow33||issued33-done33<6)&&!(conn.dataChannel?.bufferedAmount>65536)){
+   conn.send({epoch,cmd:q.shift(),id33:++issued33})
+  }
+  if(now-heartbeat>=2000){heartbeat=now;ping19=now;conn.send(waiting?{sync:true}:{ping:now,ack:rx?.n})}
  }else if(live){
   if(now-heartbeat>=2000){heartbeat=now;ping19=now;conn.send({probe19:now})}
   const lag=sent-acked>=4||conn.dataChannel?.bufferedAmount>65536
@@ -2999,8 +3008,12 @@ function networkTick(){
   if(running){
    const world=g
    apply(0,q.shift())
-   if(g===world)apply(1,remote19.shift())
-   if(world!==g){remote19.length=0;q.length=0}
+   if(g===world&&remote19.length){
+    const incoming=remote19.shift()
+    apply(1,incoming.cmd)
+    if(Number.isSafeInteger(incoming.id)&&incoming.id>done33)done33=incoming.id
+   }
+   if(world!==g){remote19.length=0;q.length=0;done33=0}
    step(g)
   }
   const prev=sent
