@@ -1,10 +1,10 @@
-# 墨線前哨 · INK FRONT / 22
+# 墨線前哨 · INK FRONT / 23
 
-[開啟遊戲](https://reecelantw-dot.github.io/ink-front/?v=22) · [三叉港單人練習](https://reecelantw-dot.github.io/ink-front/?v=22&play=1&map=2&solo=1&level=1)
+[開啟遊戲](https://reecelantw-dot.github.io/ink-front/?v=23) · [三叉港單人練習](https://reecelantw-dot.github.io/ink-front/?v=23&play=1&map=2&solo=1&level=1)
 
 一款用黑、紅、藍原子筆線條畫成的瀏覽器即時戰略遊戲。你負責蓋基地、分配電力與補給、指揮陸海空三軍。部隊自行尋路、交戰和佔領據點。
 
-## [潮線行動 · 五關戰役](https://reecelantw-dot.github.io/ink-front/?v=22&book=1)
+## [潮線行動 · 五關戰役](https://reecelantw-dot.github.io/ink-front/?v=23&book=1)
 
 可自由選關。各關都有指定陣營、難度和時限。摧毀敵方 HQ 也能過關。過關得一星，剩餘時間至少四分之一、己方 HQ 耐久至少 90% 各加一星。手冊分別記錄最佳星等和最短時間。
 
@@ -15,6 +15,8 @@
 | 三路合圍 | 8 分 | 同時控制至少三處據點 35 秒 |
 | 松嶺夜哨 | 8 分 | 擊毀至少 18 個單位，結算時 HQ 耐久至少 60% |
 | 黑石終潮 | 12 分 | 潮汐護盾生效後連守 A 點 30 秒 |
+
+戰場上的藍色斜線顯示採礦、擊毀或連守進度。下方提示會隨戰況更新，最後 30 秒以紅字提醒。採礦、擊毀進度滿格時，仍需符合據點或 HQ 耐久條件。
 
 每關各有自動、手動兩欄存檔。在手冊選有「存」標記的關卡，按「繼續」即可讀取。自訂單人戰局另有兩欄，在大廳讀取。存檔和星等只保留在目前瀏覽器。
 
