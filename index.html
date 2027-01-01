@@ -211,7 +211,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 35</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=35'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 36</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=36'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -826,7 +826,33 @@ function sight17(g,t){
  for(const u of g.units)if(u.t===t||has(u))seen.add(u.id)
  return {eyes,has,seen}
 }
+// Search only after the expected site has actually been scouted.
+function recon36(g,t,sight){
+ if(!sight)return
+ const island=maps[g.map].isles[1-t],memory=g.recon36??=[null,null]
+ const h=own(g,1-t,0)[0]
+ if(h&&sight.seen.has(h.id)){
+  memory[t]={x:h.x,y:h.y,next:0,seen:true}
+  sight.target36=h
+  return
+ }
+ let last=memory[t]
+ if(!last&&!sight.has(island))return
+ if(last&&(last.seen?!sight.has(last):g.tick<last.until&&!g.units.some(u=>u.t===t&&army(u)&&dist(u,last)<47))){
+  sight.target36=last;return
+ }
+ const start=last?.next||0
+ for(let i=0;i<8;i++){
+  const index=(start+i)%8,angle=(index-2)*Math.PI/4
+  const p={x:island.x+island.w*.84*Math.cos(angle),y:island.y+island.h*.84*Math.sin(angle)}
+  if(sight.has(p))continue
+  sight.target36=memory[t]={...p,next:(index+1)%8,seen:false,until:g.tick+160}
+  return
+ }
+ memory[t]=null
+}
 function objectiveHQ(g,t,sight){
+ if(sight?.target36)return sight.target36
  const h=own(g,1-t,0)[0]
  return !sight||h&&sight.seen.has(h.id)?h:maps[g.map].isles[1-t]
 }
@@ -1181,6 +1207,7 @@ function advance24(g){
  for(const a of g.units)if(a.goal>=0)counts[a.t][a.goal]++
  assignments.set(g,counts)
  const views=[sight17(g,0),sight17(g,1)]
+ for(let side=0;side<2;side++)recon36(g,side,views[side])
  // Preserve unit iteration order for ties. Visibility stays fixed during this tick.
  const enemies=[[],[]],byType=[[],[]]
  let indexed=0
@@ -1329,7 +1356,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=35&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=36&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -2333,7 +2360,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=35&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=36&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2723,7 +2750,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=35&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=36&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2734,7 +2761,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=35&book=1'}
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=36&book=1'}
 }
 solo19()
 if(lobby){
@@ -2750,7 +2777,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=35&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=36&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2788,7 +2815,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=35&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=36&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -2956,7 +2983,7 @@ function shotVisible17(s,v){
 function client17(g,w){
  const v=sight17(g,1)
  if(!v)return g
- if(!w)w={...g,history24:[],quotas:[[-1,-1,-1],g.quotas[1]],corps:[corps21(),g.corps[1]],batteries:[battery18(),g.batteries[1]],report:[record(),g.report[1]],labs:[lab(),g.labs[1]],orders:[{mode:0,x:0,y:0,save:true,reserve:300},g.orders[1]],
+ if(!w)w={...g,recon36:undefined,history24:[],quotas:[[-1,-1,-1],g.quotas[1]],corps:[corps21(),g.corps[1]],batteries:[battery18(),g.batteries[1]],report:[record(),g.report[1]],labs:[lab(),g.labs[1]],orders:[{mode:0,x:0,y:0,save:true,reserve:300},g.orders[1]],
   cash:[0,0],auto:[false,false],mined:[0,0],ore:g.ore.map(o=>({...o}))}
  const event=g.batteries[0]
  Object.assign(w.batteries[0],event,{charge:0})
