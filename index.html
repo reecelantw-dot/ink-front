@@ -182,6 +182,13 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #ops #fire18:disabled{opacity:.85}
 #ops #fire18.ready{color:#bd2735;border:2px double}
 #sides18{font-size:12px;display:block;line-height:1.6}
+#card39{border:1px dashed var(--pen);border-left:4px double var(--pen);background:#fffdf3;padding:6px 10px;margin:4px 0;color:#222636;font-size:13px;line-height:1.6;max-height:165px;overflow:auto}
+#card39 strong{font-size:16px;color:var(--pen);margin-left:12px}
+#body39 span{float:right}
+#card39 .meter{height:4px;background:#22263616}
+#card39 i{display:block;height:100%;background:currentColor}
+#close39{float:right;margin-left:10px;padding:3px 6px}
+#dispatch #pin39{color:#204ca8}
 #line19{display:flex;align-items:center;gap:8px;min-height:25px;padding:3px 0;font:bold 12px monospace;border-bottom:1px dashed #34364460}
 #signal19{color:#204ca8}#log19{flex:1;text-align:center}#perf19{white-space:nowrap;font-weight:normal}
 #log19.urgent{color:#b42a37}#brief #resume19 button{font-size:13px;padding:7px 5px;line-height:1.45;color:#204ca8;border:1px dashed}
@@ -211,11 +218,12 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 38</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">戰術暫停</button> <button id="undo37" hidden>復原</button> <button id="back" onclick="location.href=location.pathname+'?v=38'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 39</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">戰術暫停</button> <button id="undo37" hidden>復原</button> <button id="back" onclick="location.href=location.pathname+'?v=39'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
-<div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
+<div id="dispatch"><button id="pin39" hidden>追蹤詳情</button><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
 <button id="enhance" hidden>升級</button><button id="repair">維修</button><button id="moveSite">移動</button><button id="sell">出售</button></div>
+<div id="card39" hidden><button id="close39">收起 ×</button><div id="body39"></div></div>
 <div id="line19"><span id="signal19"></span><span id="log19" role="status"></span><span id="perf19"></span></div><div id="notice"></div><div id="mapnote"></div>
 <details><summary>快捷鍵、存檔與作戰規則</summary>
 按住 Shift 點選可連續建造同一建築，右鍵取消。<br>
@@ -1380,7 +1388,7 @@ $('pause').onclick=()=>{
  setText('pause',paused?'繼續':'戰術暫停');render()
 }
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=38&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=39&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1875,20 +1883,44 @@ let overlayFrame=0,dirtyOverlay=false
 function scheduleOverlay(){
  if(!overlayFrame)overlayFrame=requestAnimationFrame(paintOverlay)
 }
+let follow39=0
+$('pin39').onclick=()=>{follow39=follow39===sel[0]?0:sel[0];scheduleOverlay()}
+$('close39').onclick=()=>{follow39=0;scheduleOverlay()}
+function track39(){
+ const pick=sel[0]&&!lobby&&units17.find(v=>v.id===sel[0]&&v.hp>0)
+ const shown=!!(pick&&follow39===pick.id&&!placing&&!aiming&&!firing18)
+ if(!pick||pick.id!==follow39)follow39=0
+ $('pin39').hidden=!pick
+ setText('pin39',shown?'收起詳情':'追蹤詳情')
+ $('card39').hidden=!shown
+ return shown?pick:null
+}
 function paintOverlay(){
  if(overlayFrame)cancelAnimationFrame(overlayFrame)
  overlayFrame=0
  if(dirtyOverlay)overlay.clearRect(0,0,1020,680)
- dirtyOverlay=!!(mousePoint||placing)
+ const tracked=track39()
+ dirtyOverlay=!!(mousePoint||placing||tracked)
  if(!dirtyOverlay){fieldNote.hidden=true;return}
  try{
  c=overlay
+ if(tracked){
+  const r=tracked.k===35?335+35*grade(tracked):range[tracked.k]
+  c.save();c.strokeStyle=colors[tracked.t];c.globalAlpha=.7;c.lineWidth=1.8;c.setLineDash([5,4])
+  ring(tracked.x,tracked.y,base(tracked)?29:25)
+  if(r)ring(tracked.x,tracked.y,r)
+  c.restore()
+  const route=freight38(tracked),body=$('body39'),html=fieldInfo(tracked)+(route?'<div>'+route+'</div>':'')
+  if(body.saved39!==html){body.innerHTML=html;body.saved39=html}
+  $('card39').style.setProperty('--pen',colors[tracked.t])
+ }
  if(firing18&&cursor){
   fieldNote.hidden=true;c.save();c.strokeStyle=vision17&&!vision17.has(cursor)?ink:colors[t]
   c.lineWidth=2;c.setLineDash([7,4]);ring(cursor.x,cursor.y,factions18[g.rules.sides[t]].radius)
   c.setLineDash([]);line(cursor.x-14,cursor.y,cursor.x+14,cursor.y);line(cursor.x,cursor.y-14,cursor.x,cursor.y+14)
   c.restore()
- }else inspectField()
+ }else if(tracked&&mousePoint&&underPointer(mousePoint)===tracked)fieldNote.hidden=true
+ else inspectField()
  if(placing){
  let h=own(g,t,0)[0];c.save();c.strokeStyle=colors[t];c.setLineDash([8,5]);let o=maps[g.map].isles[t],shore=dock(placing)
  for(let r of shore?[.88,1.12]:[1]){c.beginPath();c.ellipse(o.x,o.y,o.w*r-(shore?0:24*buildingScale),o.h*r-(shore?0:24*buildingScale),0,0,7);c.stroke()}
@@ -2223,7 +2255,7 @@ cv.onpointerup=e=>{
   else{plan37({branch:scope21,mode:3,x:p.x,y:p.y});aiming=false;sound15(0)}
   render();return
  }
- let p=point(e),d=u=>Math.hypot(p.x-u.x,p.y-u.y),h=units17.filter(u=>d(u)<(base(u)?38*buildingScale:20)).sort((a,b)=>d(a)-d(b))[0]
+ let p=point(e),h=underPointer(p)
  if(placing){
  if(e.button===2)moving=placing=0
  else if(canPlace(p)&&live){
@@ -2233,6 +2265,7 @@ cv.onpointerup=e=>{
  start=end=null;render();return
  }
  sel=h?[h.id]:[]
+ follow39=h&&(e.pointerType==='touch'||follow39)?h.id:0
  start=end=null;render()
 }
 $('factory19').onclick=()=>plan37({action:'manual',site:sel[0]})
@@ -2403,7 +2436,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=38&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=39&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2797,7 +2830,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=38&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=39&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2808,7 +2841,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=38&book=1'}
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=39&book=1'}
 }
 solo19()
 if(lobby){
@@ -2824,7 +2857,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=38&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=39&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2862,7 +2895,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=38&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=39&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -2870,7 +2903,7 @@ function stop(msg){live=false;message=msg;q=[];render()}
 function apply(side,b){
  if(!b||typeof b!=='object')return
  if(b.reset&&g.win>=0)votes[side]=true
- if(solo&&votes[0]||votes.every(Boolean)){q.length=0;g=game(g.map,g.level,g.rules);votes=[false,false];sel=[];moving=placing=0}
+ if(solo&&votes[0]||votes.every(Boolean)){follow39=0;q.length=0;g=game(g.map,g.level,g.rules);votes=[false,false];sel=[];moving=placing=0}
  else if(live)order(g,side,b)
 }
 // Version 12: one ordered stream per connection. Full states are only sent
