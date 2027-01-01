@@ -23,6 +23,10 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 .fieldNote .meter{height:7px;border:1px solid #272b39;border-radius:3px 1px 4px 2px;overflow:hidden;margin:2px 0 6px}
 .fieldNote .meter i{display:block;height:100%;background:repeating-linear-gradient(115deg,currentColor 0 2px,transparent 2px 3px)}
 .fieldNote span{float:right}
+#archive32{border-top:2px solid #204ca8;border-bottom:1px dashed #204ca8;margin-bottom:9px;padding:5px;color:#204ca8}
+#list32{max-height:250px;overflow:auto}
+#brief #list32 button{font-size:13px;white-space:pre-line;margin:3px 0;padding:5px}
+#results .past32{white-space:pre-line}
 #plot24{border-top:2px dashed #22263666;margin:12px 0;padding:4px 0}
 #plot24 h3{margin:6px 0}
 #metrics24{display:flex;gap:4px}
@@ -199,7 +203,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 31</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=31'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 32</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=32'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -218,7 +222,7 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 陸軍沿橋爭奪島上據點，軍艦可穿越橋下航道，爭奪海上據點。每控制一點每秒增加 $5。空軍跨區支援，不佔點。摧毀敵方 HQ 即獲勝。<br>
 驅逐艦與直升機反潛，潛水艇專攻艦艇和船廠，對航母特別有效。航母每 3 秒攻擊一次，射程 270，需要驅逐艦防空反潛。戰鬥機和砲塔克制空軍，直升機打擊裝甲，自走砲擅長拆建築。<br>
 每座設施獨立倒數，供電後自動生產指定兵種，預設保留 $300，可在增援選單調整。選取專屬工廠或一般生產建築後按「單廠手動」，即可只暫停該廠的自動採購，仍會充能和倒數。斷電不會召回已出動的部隊。</details></div><aside>
-<div id="brief" hidden><div id="resume19" hidden><b>繼續單人戰局</b><button hidden id="auto19"></button><button hidden id="manual19"></button></div><div id="mode20"><button id="free20">自訂戰局</button><button id="story20">戰役手冊</button></div><div id="missions20" hidden><h2>潮線行動</h2><div id="stages20"></div><article id="brief20"></article><div id="slots22"></div><button id="deploy20">重新出發 →</button></div><div id="custom20"><h2>選擇戰場</h2><div id="choices"></div><fieldset id="rules17"><legend>交戰規則</legend>
+<div id="brief" hidden><details id="archive32" hidden><summary id="summary32">戰報簿</summary><div id="list32"></div></details><div id="resume19" hidden><b>繼續單人戰局</b><button hidden id="auto19"></button><button hidden id="manual19"></button></div><div id="mode20"><button id="free20">自訂戰局</button><button id="story20">戰役手冊</button></div><div id="missions20" hidden><h2>潮線行動</h2><div id="stages20"></div><article id="brief20"></article><div id="slots22"></div><button id="deploy20">重新出發 →</button></div><div id="custom20"><h2>選擇戰場</h2><div id="choices"></div><fieldset id="rules17"><legend>交戰規則</legend>
 <label>我方陣營<select id="side18"></select></label><div id="profile18"></div>
 <label>單人 AI<select id="bot18"></select></label>
 <label><input type="checkbox" id="fog17" checked> 戰爭迷霧</label>
@@ -1301,7 +1305,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=31&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=32&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -2284,7 +2288,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=31&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=32&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2402,8 +2406,7 @@ let reported=false
 $('review').onclick=()=>$('debrief').close()
 $('again').onclick=()=>q.push({reset:true})
 $('reopen').onclick=()=>$('debrief').showModal()
-function plot24(){
- const h=g.history24||[]
+function plot24(h=g.history24||[]){
  $('plot24').hidden=h.length<2
  if(h.length<2)return
  const slider=$('cursor24'),buttons=Array.from($('metrics24').children)
@@ -2431,6 +2434,40 @@ function plot24(){
  buttons.forEach((b,i)=>b.onclick=()=>{metric=i;paint()})
  slider.oninput=paint;paint()
 }
+const book32='ink-front.reports'
+function history32(){
+ try{
+  const rows=JSON.parse(localStorage.getItem(book32))
+  return Array.isArray(rows)?rows.slice(0,10).filter(r=>r&&Number.isInteger(r.map)&&maps[r.map]&&[0,1].includes(r.side)&&[0,1,2].includes(r.win)&&Number.isFinite(r.tick)&&typeof r.mode==='string'&&Array.isArray(r.data)&&r.data.length<=361&&r.data.every(a=>Array.isArray(a)&&a.length===7&&a.every(Number.isFinite))):[]
+ }catch{return []}
+}
+function archive32(){
+ const row={when:Date.now(),map:g.map,tick:g.tick,win:g.win,side:t,result:g.result,
+  mode:g.mission?'戰役 · '+stages20[g.map][0]:solo?levels[g.level]+' AI':'雙人對戰',
+  detail:[t,1-t].map(i=>(i===t?'我軍':'敵軍')+' ／ '+factions18[g.rules.sides[i]].name+'　擊毀 '+g.report[i].kills+'　損失 '+g.report[i].lost+'　奪點 '+g.report[i].captures).join('\n'),
+  data:g.history24||[]}
+ try{localStorage.setItem(book32,JSON.stringify([row,...history32()].slice(0,10)))}catch{note19('戰報簿未儲存，請檢查儲存空間')}
+}
+function library32(){
+ const rows=history32()
+ if(!rows.length)return
+ $('archive32').hidden=false
+ setText('summary32','戰報簿 ／ 最近 '+rows.length+' 場 · '+rows.filter(r=>r.win===r.side).length+' 勝')
+ for(const r of rows){
+  const title=(r.win===2?'平手':r.win===r.side?'勝利':'戰敗')+' ／ '+maps[r.map].name+' · '+clock19(r.tick)
+  const btn=document.createElement('button')
+  btn.textContent=title+'\n'+r.mode+' · '+new Date(r.when).toLocaleDateString()
+  btn.onclick=()=>{
+   const h=document.createElement('h2'),p=document.createElement('div')
+   h.id='outcome';h.textContent=title;p.className='past32'
+   p.textContent=r.mode+' · '+new Date(r.when).toLocaleString()+'\n'+r.result+'\n'+r.detail
+   $('results').replaceChildren(h,p)
+   $('again').hidden=true;setText('review','回到大廳')
+   plot24(r.data);$('debrief').showModal()
+  }
+  $('list32').appendChild(btn)
+ }
+}
 function updateReport(){
  const dialog=$('debrief')
  $('reopen').hidden=g.win<0
@@ -2438,7 +2475,7 @@ function updateReport(){
  $('again').disabled=!!votes[t]
  $('again').textContent=votes[t]?'等待對手同意':'再戰一局'
  if(reported)return
- reported=true;end20();plot24()
+ reported=true;end20();plot24();archive32()
  $('results').innerHTML=battleSummary(g,t)
  dialog.showModal()
 }
@@ -2627,7 +2664,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=31&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=32&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2638,10 +2675,11 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===stages20.length-1?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=31&book=1'}
+ $('next20').onclick=()=>{if(i+1<stages20.length)go20(i+1);else location.href='?v=32&book=1'}
 }
 solo19()
 if(lobby){
+ library32()
  let page20=0,freeMap20=chosen
  const all20=records20()
  function open20(i){
@@ -2653,7 +2691,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=31&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=32&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2691,7 +2729,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=31&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=32&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
