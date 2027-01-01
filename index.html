@@ -127,6 +127,9 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
  #roster{min-height:0}
 }
 #orders15{border-block:1px dashed #22263677;padding:5px 0;margin:4px 0}
+#scope21{display:flex;gap:3px;margin:5px 0;border-bottom:1px dashed #204ca8;padding-bottom:4px}
+#scope21 button{flex:1;padding:3px 0;font-size:12px;white-space:pre-line}
+#scope21 button[aria-pressed=true]{background:#204ca8;color:white;transform:rotate(-1deg)}
 #cmd15{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
 #orders15 button{font: bold 13px monospace;padding:5px 0;margin:0;text-align:center;border:1px solid #22263688}
 #orders15 button[aria-pressed=true]{background:#204ca8;color:#fff}
@@ -177,7 +180,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 20</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=20'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 21</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=21'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -206,7 +209,7 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <div id="ops"><button id="retry19" hidden>重新加入</button><div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
 <article id="task20" hidden></article><div id="recon17"><canvas id="mini17" width="306" height="204" aria-label="戰術小地圖" title="選擇集結後可在小地圖插旗"></canvas><div id="intel17"></div></div><div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
 <div id="stats"></div><div id="help"></div>
-<section id="orders15"><b id="sides18"></b><button id="fire18"></button><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer></section><div id="orders"><b>02 ／ 建設與增援</b>
+<section id="orders15"><b id="sides18"></b><button id="fire18"></button><div id="scope21"><button>全軍</button><button>陸軍</button><button>空軍</button><button>海軍</button><button id="link21">跟隨<br>全軍</button></div><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer></section><div id="orders"><b>02 ／ 建設與增援</b>
 <div id="tabs" role="tablist" aria-label="指揮選單"></div>
 <div id="roster" role="tabpanel"><div id="build"></div><div id="buy"></div></div></div>
 <div id="budget19"><button id="automatic">自動增援</button><label>保留 <select id="reserve19" aria-label="自動增援保留資金"><option value="0">$0</option><option value="150">$150</option><option value="300">$300</option><option value="500">$500</option><option value="800">$800</option></select></label></div><span id="count"></span>
@@ -448,7 +451,7 @@ function rules17(fog=false,minutes=0,goal=0,funds=1000){
 }
 const goals17=['摧毀 HQ','過半據點連守 60 秒','先得 600 據點分']
 function game(map=0,level=1,rules=rules17()){
- let m=maps[map],g={map,level,rules,batteries:[battery18(),battery18()],score:[0,0],hold:[0,0],result:"",orders:[0,1].map(()=>({mode:0,x:0,y:0,save:true,reserve:300})),units:[],seq:0,cash:[rules.funds,rules.funds],labs:[lab(),lab()],auto:[true,true],ore:[],mined:[0,0],report:[record(),record()],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
+ let m=maps[map],g={map,level,rules,batteries:[battery18(),battery18()],score:[0,0],hold:[0,0],result:"",corps:[corps21(),corps21()],orders:[0,1].map(()=>({mode:0,x:0,y:0,save:true,reserve:300})),units:[],seq:0,cash:[rules.funds,rules.funds],labs:[lab(),lab()],auto:[true,true],ore:[],mined:[0,0],report:[record(),record()],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
  if(stages20[rules.stage])g.mission={count:0,chain:g.flags.map(()=>0)}
  for(let t of [0,1]){
  let {x,y}=m.isles[t],d=t?-1:1
@@ -687,16 +690,23 @@ function haul(g,u,depots){
   ore.left-=loadSize;u.cargo=loadSize;u.cd=0
  }
 }
+function corps21(){return [1,2,3].map(()=>({mode:-1,x:0,y:0}))}
+function unitOrder21(g,u){
+ const d=g.corps[u.t][air(u)?1:ship(u)?2:0]
+ return d.mode<0?g.orders[u.t]:d
+}
 function order(g,t,b){
  if(!b||g.win>=0)return
  if(b.strike){issue18(g,t,b);return}
  if(Number.isInteger(b.mode)){
-  if(b.mode<0||b.mode>4)return
-  const d=g.orders[t]
+  const branch=b.branch===undefined?0:b.branch
+  if(![0,1,2,3].includes(branch)||b.mode<(branch?-1:0)||b.mode>4)return
+  const d=branch?g.corps[t][branch-1]:g.orders[t]
   if(b.mode===3){
    if(!Number.isFinite(b.x)||!Number.isFinite(b.y)||b.x<8||b.x>1012||b.y<8||b.y>672||blocked(maps[g.map],b))return
    d.x=Math.round(b.x);d.y=Math.round(b.y)
   }
+  if(!branch)for(const part of g.corps[t])part.mode=-1
   d.mode=b.mode;return
  }
  if(typeof b.save==='boolean'){g.orders[t].save=b.save;return}
@@ -1016,7 +1026,7 @@ function service16(g){
  for(const t of [0,1]){
   const sites=own(g,t,28),grid=sites.length?power(g,t):null
   for(const u of [...sites,...own(g,t,24)]){
-   if(u.k===28?!grid.live.has(u.id):u.back||g.orders[t].mode===4)continue
+   if(u.k===28?!grid.live.has(u.id):u.back||unitOrder21(g,u).mode===4)continue
    let best=null
    for(const v of g.units){
     if(v.t!==t||v.hp<=0||v.hp>=v.max||served.has(v.id)||dist(u,v)>range[u.k])continue
@@ -1081,10 +1091,10 @@ function step(g){
  }
  // Infantry press the objective under fire. Do not anchor ships on distant shore targets.
  let press=(u.k===2||ship(u)&&z&&base(z))&&g.flags.some(f=>f.sea===ship(u)&&f.v!==(u.t?-30:30))
- let fire=!!z,m=(!fire||press)&&army(u)&&!g.orders[u.t].mode&&!u.back?mission(g,u,g.units.filter(v=>v.t!==u.t&&v.hp>0&&(!sight||sight.seen.has(v.id))&&factor(u,v)>0),sight):null
+ let fire=!!z,m=(!fire||press)&&army(u)&&!unitOrder21(g,u).mode&&!u.back?mission(g,u,g.units.filter(v=>v.t!==u.t&&v.hp>0&&(!sight||sight.seen.has(v.id))&&factor(u,v)>0),sight):null
  if(army(u)){
-  const d=g.orders[u.t],hq=own(g,u.t,0)[0]
-  if(d.mode===4||d.save&&u.hp<=u.max*.3)u.back=true
+  const d=unitOrder21(g,u),hq=own(g,u.t,0)[0]
+  if(d.mode===4||g.orders[u.t].save&&u.hp<=u.max*.3)u.back=true
   else if(u.back&&(!d.save||u.hp>=u.max*.9))u.back=false
   if(u.back||d.mode){
    assignGoal(g,u,-1)
@@ -1137,7 +1147,7 @@ function step(g){
    const loss=g.report[z.t];loss.lost++;loss.down[z.k]++
   }
  }
- if(u.k===12&&[0,1].includes(g.orders[u.t].mode))u.pass=16
+ if(u.k===12&&[0,1].includes(unitOrder21(g,u).mode))u.pass=16
  g.shots.push({x:u.x,y:u.y,X:z.x,Y:z.y,t:u.t,k:u.k,life:u.k===16?12:3})
  if(!z.k&&z.hp<=0){g.win=u.t;g.result="指揮部失守";return}
  }}
@@ -1187,7 +1197,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=20&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=21&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1547,7 +1557,7 @@ function chart17(){
   if(base(u))m.fillRect(u.x-r,u.y-r,2*r,2*r)
   else{m.beginPath();m.arc(u.x,u.y,r,0,7);m.fill()}
  }
- const d=g.orders[t]
+ for(const d of [g.orders[t],...g.corps[t]])
  if(d.mode===3){m.strokeStyle=colors[t];m.lineWidth=8;m.beginPath();m.arc(d.x,d.y,43,0,7);m.stroke()}
  for(const who of [0,1]){
   const b=g.batteries[who]
@@ -1719,9 +1729,10 @@ function inkFx(alpha){
   }
   c.restore()
  }
- const d=g.orders[t]
+ for(const d of [g.orders[t],...g.corps[t]])
  if(!lobby&&d.mode===3){
   c.strokeStyle=colors[t];c.lineWidth=2
+  c.save();c.fillStyle=colors[t];c.font='bold 13px sans-serif';c.fillText(['全','陸','空','海'][1+g.corps[t].indexOf(d)],d.x+3,d.y-43);c.restore()
   line(d.x,d.y,d.x,d.y-39,d.x+24,d.y-32,d.x,d.y-24)
   c.setLineDash([4,4]);ring(d.x,d.y,32);c.setLineDash([])
  }
@@ -1888,7 +1899,7 @@ function show18(){
  if(firing18)setText('hint15','點選可見區域 · Esc 取消。'+f.effect)
 }
 let aiming=false,ac=null,audible=false,noiseBuffer,lastSound=-500
-const tips15=['自動佔點，遭襲時支援基地','向敵方 HQ 推進，沿途接戰','回防 HQ，艦隊守港','各軍種前往旗標附近可通行處','全軍停火，返回 HQ 或港口整補']
+const tips15=['自動佔點，遭襲時支援基地','向敵方 HQ 推進，沿途接戰','回防 HQ，艦隊守港','各軍種前往旗標附近可通行處','停止攻擊，返回 HQ 或港口整補']
 function sound15(type){
  if(!audible||!ac)return
  const now=ac.currentTime,big=type===2
@@ -1918,11 +1929,15 @@ $('audio15').onclick=()=>{
  ac.resume();audible=!audible
  setText('audio15','音效 ／ '+(audible?'開':'關'));sound15(0)
 }
+let scope21=0
+const tabs21=Array.from($('scope21').children).slice(0,4)
+tabs21.forEach((b,i)=>b.onclick=()=>{scope21=i;aiming=firing18=false;render()})
+$('link21').onclick=()=>{if(scope21&&live&&!paused&&g.win<0){aiming=false;q.push({mode:-1,branch:scope21})}}
 const commands15=Array.from($('cmd15').children)
 commands15.forEach((el,mode)=>el.onclick=()=>{
  if(!live||paused||g.win>=0)return
  moving=placing=0;aiming=mode===3&&!aiming
- if(mode!==3)q.push({mode})
+ if(mode!==3)q.push({mode,branch:scope21})
  sound15(0);render()
 })
 $('save15').onclick=()=>{if(live&&!paused)q.push({save:!g.orders[t].save})}
@@ -1931,7 +1946,7 @@ mini17.onclick=e=>{
  const b=mini17.getBoundingClientRect(),x=(e.clientX-b.left)*1020/b.width,y=(e.clientY-b.top)*680/b.height
  if(firing18){fireAt18({x,y});return}
  if(x<8||x>1012||y<8||y>672||blocked(maps[g.map],{x,y})){setText('hint15','請選擇開闊處');return}
- q.push({mode:3,x,y});aiming=false;sound15(0);render()
+ q.push({branch:scope21,mode:3,x,y});aiming=false;sound15(0);render()
 }
 cv.onpointerdown=e=>{if(lobby)return;cv.setPointerCapture(e.pointerId);start=end=point(e);if(g)scheduleOverlay()}
 cv.onpointermove=e=>{
@@ -1963,7 +1978,7 @@ cv.onpointerup=e=>{
   const p=point(e);start=end=null
   if(e.button===2)aiming=false
   else if(!live||paused||blocked(maps[g.map],p)||p.x<8||p.x>1012||p.y<8||p.y>672){setText('hint15','這裡無法集結，請點選開闊處');return}
-  else{q.push({mode:3,x:p.x,y:p.y});aiming=false;sound15(0)}
+  else{q.push({branch:scope21,mode:3,x:p.x,y:p.y});aiming=false;sound15(0)}
   render();return
  }
  let p=point(e),d=u=>Math.hypot(p.x-u.x,p.y-u.y),h=units17.filter(u=>d(u)<(base(u)?38*buildingScale:20)).sort((a,b)=>d(a)-d(b))[0]
@@ -2130,7 +2145,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=20&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=21&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2138,7 +2153,7 @@ function solo19(){
  if(slot==='manual'||slot==='auto'){
   const saved=read19(slot)
   if(saved){
-   g=saved.world;saveId19=saved.id;chosen=g.map;level=g.level
+   g=saved.world;g.corps??=[corps21(),corps21()];saveId19=saved.id;chosen=g.map;level=g.level
    paused=true;setText('pause','繼續')
    note19('已讀取戰局 · 按繼續開戰')
   }else note19('找不到有效存檔，已建立新戰局',true)
@@ -2287,10 +2302,18 @@ function render(){
  let map=maps[g.map]
  setText('mapnote',map.name+"　"+(solo?levels[g.level]+" AI":"雙人對戰")+"　島上 "+map.posts.length+" 點 · 海上 "+map.water.length+" 點")
  if(placing||!live||g.win>=0)aiming=false
- const cmd=g.orders[t]
+ const group=[g.orders[t],...g.corps[t]]
+ const cmd=group[scope21].mode<0?group[0]:group[scope21]
+ tabs21.forEach((b,i)=>{
+  const mode=group[i].mode
+  b.setAttribute('aria-pressed',String(scope21===i))
+  const label=['全軍','陸軍','空軍','海軍'][i]+'\n'+(mode<0?'跟隨':commands15[mode].textContent)
+  if(b.textContent!==label)b.textContent=label
+ })
+ $('link21').disabled=!scope21||group[scope21].mode<0
  commands15.forEach((b,i)=>b.setAttribute('aria-pressed',String((aiming?3:cmd.mode)===i)))
- setText('hint15',aiming?'點選戰場插旗 · Esc 取消':tips15[cmd.mode])
- setText('save15','殘血撤退 '+(cmd.save?'開':'關'))
+ setText('hint15',aiming?'點選戰場插旗 · Esc 取消':(!scope21&&group.slice(1).some(d=>d.mode>=0)?'全軍下令會取代分軍指令':tips15[cmd.mode]))
+ setText('save15','殘血撤退 '+(g.orders[t].save?'開':'關'))
  $('save15').title='血量 ≤30% 回補，恢復至 90% 歸隊'
  show18()
  cv.style.cursor=aiming||firing18?'crosshair':''
@@ -2360,7 +2383,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=20&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=21&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2371,7 +2394,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===4?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=20&book=1'}
+ $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=21&book=1'}
 }
 solo19()
 if(lobby){
@@ -2413,7 +2436,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=20&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=21&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
@@ -2426,7 +2449,7 @@ function apply(side,b){
 }
 // Version 12: one ordered stream per connection. Full states are only sent
 // when a baseline is missing. Never store networking data on simulation objects.
-const protocol=19
+const protocol=21
 const fields12=['cd','x','y','a','hp','cool','wait','goal','max','last','cargo','mine','home','priority','off','repair','delivered','moveAt','kills','pass','period','taken','total','back','grade','jam','shield','manual']
 function slotsFor(world,ballot){
  // Bind fixed-shape data once per match. No client-provided object paths.
@@ -2438,7 +2461,7 @@ function slotsFor(world,ballot){
    else refs.push([obj,key,v])
   }
  }
- slots(world,['seq','cash','auto','orders','mined','win','batteries','score','hold','result','report'])
+ slots(world,['seq','cash','auto','orders','corps','mined','win','batteries','score','hold','result','report'])
  slots(ballot)
  for(const o of world.ore)slots(o,['left'])
  for(const f of world.flags)slots(f,['v'])
@@ -2576,7 +2599,7 @@ function shotVisible17(s,v){
 function client17(g,w){
  const v=sight17(g,1)
  if(!v)return g
- if(!w)w={...g,batteries:[battery18(),g.batteries[1]],report:[record(),g.report[1]],labs:[lab(),g.labs[1]],orders:[{mode:0,x:0,y:0,save:true,reserve:300},g.orders[1]],
+ if(!w)w={...g,corps:[corps21(),g.corps[1]],batteries:[battery18(),g.batteries[1]],report:[record(),g.report[1]],labs:[lab(),g.labs[1]],orders:[{mode:0,x:0,y:0,save:true,reserve:300},g.orders[1]],
   cash:[0,0],auto:[false,false],mined:[0,0],ore:g.ore.map(o=>({...o}))}
  const event=g.batteries[0]
  Object.assign(w.batteries[0],event,{charge:0})
