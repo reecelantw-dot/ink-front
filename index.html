@@ -166,9 +166,18 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #budget19{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;font-size:13px}
 #budget19 select{color:#204ca8;background:#fffdf3;padding:4px;font:bold 13px monospace;border:1px solid #22263690}
 #line19[hidden],#factory19[hidden],#resume19[hidden]{display:none}
+#mode20{display:flex;gap:4px}#mode20 button{flex:1;font-size:14px;padding:7px 0}
+#brief #stages20 button{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:9px;margin:5px 0}
+#stages20 i{font:bold 13px monospace;letter-spacing:1px}
+#brief20,#task20,#medal20{padding:9px;border:1px dashed #204ca8;border-left:4px double #204ca8;color:#1c3667;background:#204ca808;line-height:1.65;white-space:pre-line;font-size:13px}
+#task20{font-weight:bold;padding:5px 8px}
+#medal20{color:#a42a35;border-color:currentColor;font-weight:bold}
+#brief #deploy20,#debrief #next20{background:#204ca8;color:white}
+#brief #deploy20{margin-top:12px}
+#mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 19</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=19'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 20</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=20'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -186,16 +195,16 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 陸軍沿橋爭奪島上據點，軍艦可穿越橋下航道，爭奪海上據點。每控制一點每秒增加 $5。空軍跨區支援，不佔點。摧毀敵方 HQ 即獲勝。<br>
 驅逐艦與直升機反潛，潛水艇專攻艦艇和船廠，對航母特別有效。航母每 3 秒攻擊一次，射程 270，需要驅逐艦防空反潛。戰鬥機和砲塔克制空軍，直升機打擊裝甲，自走砲擅長拆建築。<br>
 每座設施獨立倒數，供電後自動生產指定兵種，預設保留 $300，可在增援選單調整。選取專屬工廠或一般生產建築後按「單廠手動」，即可只暫停該廠的自動採購，仍會充能和倒數。斷電不會召回已出動的部隊。</details></div><aside>
-<div id="brief" hidden><div id="resume19" hidden><b>繼續單人戰局</b><button hidden id="auto19"></button><button hidden id="manual19"></button></div><h2>選擇戰場</h2><div id="choices"></div><fieldset id="rules17"><legend>交戰規則</legend>
+<div id="brief" hidden><div id="resume19" hidden><b>繼續單人戰局</b><button hidden id="auto19"></button><button hidden id="manual19"></button></div><div id="mode20"><button id="free20">自訂戰局</button><button id="story20">戰役手冊</button></div><div id="missions20" hidden><h2>潮線行動</h2><div id="stages20"></div><article id="brief20"></article><button id="deploy20">接受任務 →</button></div><div id="custom20"><h2>選擇戰場</h2><div id="choices"></div><fieldset id="rules17"><legend>交戰規則</legend>
 <label>我方陣營<select id="side18"></select></label><div id="profile18"></div>
 <label>單人 AI<select id="bot18"></select></label>
 <label><input type="checkbox" id="fog17" checked> 戰爭迷霧</label>
 <label>時限<select id="mins17"><option value="0">不限時</option><option value="5">5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option><option value="20">20 分鐘</option><option value="30">30 分鐘</option></select></label>
 <label>勝利<select id="goal17"><option value="0">摧毀 HQ</option><option value="1">守住過半據點 60 秒</option><option value="2">累積 600 據點分</option></select></label>
 <label>資金<select id="funds17"><option value="750">$750</option><option value="1000">$1000</option><option value="1500">$1500</option><option value="2000">$2000</option></select></label>
-<small>摧毀 HQ 隨時獲勝。每個據點每秒 1 分，時間到先比積分，再比 HQ 耐久比例，相同則平手。</small></fieldset><b>AI 難度</b><div id="levels" class="levels"></div><div id="explain"></div><button id="launch">單人開戰 →</button><button id="host">雙人開房 · 使用所選地圖</button></div>
+<small>摧毀 HQ 隨時獲勝。每個據點每秒 1 分，時間到先比積分，再比 HQ 耐久比例，相同則平手。</small></fieldset><b>AI 難度</b><div id="levels" class="levels"></div><div id="explain"></div><button id="launch">單人開戰 →</button><button id="host">雙人開房 · 使用所選地圖</button></div></div>
 <div id="ops"><button id="retry19" hidden>重新加入</button><div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
-<div id="recon17"><canvas id="mini17" width="306" height="204" aria-label="戰術小地圖" title="選擇集結後可在小地圖插旗"></canvas><div id="intel17"></div></div><div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
+<article id="task20" hidden></article><div id="recon17"><canvas id="mini17" width="306" height="204" aria-label="戰術小地圖" title="選擇集結後可在小地圖插旗"></canvas><div id="intel17"></div></div><div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
 <div id="stats"></div><div id="help"></div>
 <section id="orders15"><b id="sides18"></b><button id="fire18"></button><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer></section><div id="orders"><b>02 ／ 建設與增援</b>
 <div id="tabs" role="tablist" aria-label="指揮選單"></div>
@@ -203,8 +212,8 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <div id="budget19"><button id="automatic">自動增援</button><label>保留 <select id="reserve19" aria-label="自動增援保留資金"><option value="0">$0</option><option value="150">$150</option><option value="300">$300</option><option value="500">$500</option><option value="800">$800</option></select></label></div><span id="count"></span>
 <div id="lab"><div id="labhead"><b id="tier"></b><strong id="study"></strong></div><div id="projects"></div></div><button id="reopen" hidden>戰後統計</button><button id="reset" style="display:none">再戰一局</button>
 </div></aside></section><footer>自動佔點與交戰　／　點設施調電　／　Esc 取消建造 <b>FIELD NOTES　┊　1 vs 1</b></footer></main><dialog id="debrief" aria-labelledby="outcome">
-<div id="results"></div>
-<div class="actions"><button id="review">查看戰場</button><button id="again">再戰一局</button></div>
+<div id="medal20" hidden></div><div id="results"></div>
+<div class="actions"><button id="review">查看戰場</button><button id="next20" hidden>下一關</button><button id="again">再戰一局</button></div>
 </dialog>
 <script>
 const buildingScale=.7
@@ -404,12 +413,43 @@ const factions18=[
 const factionId=n=>[0,1,2].includes(n)?n:0
 const charge18=900
 const battery18=()=>({charge:0,x:0,y:0,due:0,uses:0})
+const stages20=[
+ ['渡口補給','雙橋灣的補給船停航了。先建精煉廠，再派步兵守住橋頭。','採礦收入達 $1,300 並控制至少一處據點',5,0,0,1,1000,false],
+ ['守住航道','碎星海的船團即將通過。沿岸建造船廠，用驅逐艦護航。','同一海上據點連守 30 秒',6,0,2,0,1500,true],
+ ['三路合圍','三叉港有五處據點。用海軍分散敵軍，再從橋面接應。','同時控制至少三點，持續 35 秒',8,1,1,2,1500,true],
+ ['松嶺夜哨','敵軍正向山口集結。建立雷達網，以交叉火力掩護基地。','擊毀 18 個敵軍單位，並維持 HQ 至少 60% 耐久',8,1,0,1,1500,true],
+ ['黑石終潮','最後一條補給線穿過中央島。部署潮汐船塢，研發 T3。','啟動潮汐護盾後，連守中央 A 點 30 秒',12,2,2,0,2000,true]
+]
+function setup20(i){
+ const [,,,minutes,level,side,bot,funds,fog]=stages20[i]
+ const rules=rules17(fog,minutes,0,funds)
+ rules.sides=[side,bot];rules.stage=i;rules.minutes=minutes
+ return game(i,level,rules)
+}
+function objective20(g){
+ const m=g.mission,i=g.rules.stage,flags=g.flags,held=flags.filter(f=>f.v===30).length
+ const h=own(g,0,0)[0],dur=h?h.hp/h.max:0
+ if(i===0)return [g.mined[0]>=1300&&held>0,'採礦 $'+g.mined[0]+' / 1,300 · 據點 '+held]
+ if(i===1){const best=Math.max(...m.chain);return [best>=300,'同一海點 '+Math.floor(best/10)+' / 30 秒']}
+ if(i===2)return [m.count>=350,'控制 '+held+' / 3 點 · '+Math.floor(m.count/10)+' / 35 秒']
+ if(i===3)return [g.report[0].kills>=18&&dur>=.6,'擊毀 '+g.report[0].kills+' / 18 · HQ '+Math.floor(dur*100)+'%']
+ return [m.count>=300,(g.batteries[0].uses?'護盾已啟動':'待啟動護盾')+' · A 點 '+Math.floor(m.count/10)+' / 30 秒']
+}
+function finish20(g){
+ const m=g.mission,i=g.rules.stage
+ if(i===1)g.flags.forEach((f,j)=>m.chain[j]=f.sea&&f.v===30?m.chain[j]+1:0)
+ if(i===2)m.count=g.flags.filter(f=>f.v===30).length>=3?m.count+1:0
+ if(i===4)m.count=g.batteries[0].uses&&g.tick>=g.batteries[0].due&&g.flags[0].v===30?m.count+1:0
+ if(objective20(g)[0]){g.win=0;g.result=stages20[i][0]+'達成'}
+ else if(g.tick>=g.rules.minutes*600){g.win=1;g.result='任務逾時'}
+}
 function rules17(fog=false,minutes=0,goal=0,funds=1000){
  return {sides:[0,1],fog:fog===true,minutes:[5,10,15,20,30].includes(minutes)?minutes:0,goal:[1,2].includes(goal)?goal:0,funds:[750,1500,2000].includes(funds)?funds:1000}
 }
 const goals17=['摧毀 HQ','過半據點連守 60 秒','先得 600 據點分']
 function game(map=0,level=1,rules=rules17()){
  let m=maps[map],g={map,level,rules,batteries:[battery18(),battery18()],score:[0,0],hold:[0,0],result:"",orders:[0,1].map(()=>({mode:0,x:0,y:0,save:true,reserve:300})),units:[],seq:0,cash:[rules.funds,rules.funds],labs:[lab(),lab()],auto:[true,true],ore:[],mined:[0,0],report:[record(),record()],flags:[...m.posts.map(([x,y])=>({x,y,v:0,sea:false})),...m.water.map(([x,y])=>({x,y,v:0,sea:true}))],win:-1,shots:[],tick:0}
+ if(stages20[rules.stage])g.mission={count:0,chain:g.flags.map(()=>0)}
  for(let t of [0,1]){
  let {x,y}=m.isles[t],d=t?-1:1
  for(let [dx,dy] of m.mines)g.ore.push({x:x+d*dx,y:y+dy,t,left:oreCap})
@@ -717,6 +757,7 @@ function finish17(g){
   if(g.tick%10===0)g.score[t]+=n
   g.hold[t]=n*2>g.flags.length?g.hold[t]+1:0
  }
+ if(g.mission)return finish20(g)
  const win=(a,b)=>a===b?2:a>b?0:1
  const stat=g.rules.goal===1?g.hold:g.score
  if(g.rules.goal&&Math.max(...stat)>=600){
@@ -1146,7 +1187,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=19&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=20&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -2053,6 +2094,7 @@ $('wide').onclick=()=>{
 }
 selectTab(0)
 t=guest?1:0;g=game(chosen,level,settings17)
+if(solo&&/^[0-4]$/.test(params.get('stage'))){g=setup20(+params.get('stage'));chosen=g.map;level=g.level}
 let latency19=null,ping19=null,stalled19=false
 const clock19=tick=>Math.floor(tick/600)+':'+String(Math.floor(tick/10)%60).padStart(2,'0')
 let rate19=1,frames19=0,frameStart19=performance.now(),fps19=0,autoOK19=true,saveId19=id
@@ -2088,7 +2130,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=19&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=20&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2171,7 +2213,7 @@ function updateReport(){
  $('again').disabled=!!votes[t]
  $('again').textContent=votes[t]?'等待對手同意':'再戰一局'
  if(reported)return
- reported=true
+ reported=true;end20()
  $('results').innerHTML=battleSummary(g,t)
  dialog.showModal()
 }
@@ -2237,6 +2279,8 @@ function panel(focus){
 }
 function render(){
  if(lobby){preview();return}
+ $('task20').hidden=!g.mission
+ if(g.mission)setText('task20',stages20[g.map][0]+' ／ '+objective20(g)[1]+' · 剩 '+clock19(Math.max(0,g.rules.minutes*600-g.tick)))
  vision17=sight17(g,t)
  units17=vision17?g.units.filter(u=>vision17.seen.has(u.id)):g.units
  sel=sel.filter(id=>units17.some(u=>u.id===id))
@@ -2315,8 +2359,45 @@ function preview(){
  for(let [i,b] of Array.from($('levels').children).entries())b.className=i===level?'picked':''
  draw()
 }
+function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
+function go20(i){location.href=location.pathname+'?v=20&play=1&solo=1&stage='+i}
+function end20(){
+ $('medal20').hidden=$('next20').hidden=true
+ if(!g.mission||g.win!==0)return
+ const i=g.map,h=own(g,0,0)[0],stars=1+Number(g.tick<=450*g.rules.minutes)+Number(h.hp>=h.max*.9)
+ const all=records20(),old=all[i]
+ all[i]={best:Math.min(old?.best??Infinity,g.tick),stars:Math.max(old?.stars||0,stars)}
+ let msg=stages20[i][0]+'　'+'★'.repeat(stars)+'☆'.repeat(3-stars)+' ／ '+clock19(g.tick)
+ try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
+ $('medal20').hidden=false;setText('medal20',msg)
+ $('next20').hidden=false;$('next20').textContent=i===4?'戰役手冊':'下一關'
+ $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=20&book=1'}
+}
 solo19()
 if(lobby){
+ let page20=0,freeMap20=chosen
+ const all20=records20()
+ function open20(i){
+  page20=chosen=i;preview()
+  Array.from($('stages20').children).forEach((el,j)=>el.className=i===j?'picked':'')
+  const [title,text,goal,mins,lv,faction,enemy,money,fog]=stages20[i]
+  setText('brief20',maps[i].name+' · '+mins+' 分 · '+levels[lv]+' · $'+money+'\n'+factions18[faction].name+' 對 '+factions18[enemy].name+' · '+(fog?'迷霧開':'迷霧關')+'\n'+text+'\n目標 ／ '+goal+'。摧毀敵方 HQ 也可過關。\n★ 過關　★ 剩餘 25% 時間　★ HQ 90%'+(all20[i]?'\n最快 '+clock19(all20[i].best):''))
+  setText('mapnote','行動 0'+(i+1)+' ／ '+title+' · '+goal)
+ }
+ stages20.forEach(([name],i)=>{
+  const b=document.createElement('button'),n=all20[i]?.stars||0
+  b.innerHTML='<span>0'+(i+1)+'　'+name+'</span><i>'+'★'.repeat(n)+'☆'.repeat(3-n)+'</i>'
+  b.onclick=()=>open20(i);$('stages20').appendChild(b)
+ })
+ $('deploy20').onclick=()=>go20(page20)
+ $('story20').onclick=()=>{
+  if($('missions20').hidden)freeMap20=chosen
+  $('custom20').hidden=true;$('missions20').hidden=false
+  $('story20').classList.toggle('on',true);$('free20').classList.toggle('on',false)
+  const first=stages20.findIndex((a,i)=>!all20[i]);open20(first<0?0:first)
+ }
+ $('free20').onclick=()=>{if(!$('missions20').hidden)chosen=freeMap20;$('custom20').hidden=false;$('missions20').hidden=true;$('story20').className='';$('free20').className='on';preview()}
+
  pick18($('side18'),0,$('profile18'));pick18($('bot18'),1)
  for(const [id,key] of [['fog17','fog'],['goal17','goal'],['mins17','minutes'],['funds17','funds']]){
   const el=$(id),check=key==='fog'
@@ -2331,7 +2412,8 @@ if(lobby){
  el.onclick=()=>{chosen=i;preview()};$('choices').appendChild(el)
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
- let go=ai=>location.href=location.pathname+'?v=19&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ if(params.has('book'))$('story20').click()
+ let go=ai=>location.href=location.pathname+'?v=20&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
