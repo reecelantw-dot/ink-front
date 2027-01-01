@@ -174,6 +174,10 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #brief #stages20 button{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:9px;margin:5px 0}
 #stages20 i{font:bold 13px monospace;letter-spacing:1px}
 #brief20,#task20,#medal20{padding:9px;border:1px dashed #204ca8;border-left:4px double #204ca8;color:#1c3667;background:#204ca808;line-height:1.65;white-space:pre-line;font-size:13px}
+#bar23{height:6px;border:1px solid #204ca8;margin:4px 0;transform:rotate(-.4deg)}
+#bar23 i{display:block;height:100%;background:repeating-linear-gradient(115deg,#204ca8 0 2px,transparent 2px 3px);width:var(--done,0%)}
+#tip23{font-weight:normal;font-size:13px}
+#task20.urgent{color:#b42a37;border-color:#b42a37}
 #task20{font-weight:bold;padding:5px 8px}
 #medal20{color:#a42a35;border-color:currentColor;font-weight:bold}
 #brief #deploy20,#debrief #next20{background:#204ca8;color:white}
@@ -181,7 +185,7 @@ main{max-width:1380px;padding:16px;margin:1vh auto}section{grid-template-columns
 #mode20 .on{background:#204ca8;color:white}
 </style>
 <dialog id="pick18"><b>選擇你的陣營</b><p id="host18"></p><select id="guest18" aria-label="加入陣營"></select><p id="brief18"></p><button id="join18">確認陣營，加入對戰 →</button></dialog>
-<main><header><h1>墨線前哨 <small>INK FRONT / 22</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=22'">重選戰場</button></nav></header>
+<main><header><h1>墨線前哨 <small>INK FRONT / 23</small></h1><span id="state">連線中…</span><span id="clock"></span><nav><button id="wide" hidden>放大戰場</button> <button id="rate19" title="單人速度 · 1×、2×、0.5×" hidden>1×</button> <button id="save19" hidden>存檔</button> <button id="pause">暫停</button> <button id="back" onclick="location.href=location.pathname+'?v=23'">重選戰場</button></nav></header>
 <section><div id="field"><div id="board"><canvas width=2040 height=1360 aria-label="作戰地圖"></canvas><canvas id="veil17" width="510" height="340" aria-hidden="true"></canvas><canvas id="motion" width=1530 height=1020 aria-hidden="true"></canvas><canvas id="overlay" width=2040 height=1360 aria-hidden="true"></canvas></div>
 <div id="dispatch"><span id="inspect">點選建築可維修、搬遷或出售</span>
 <button id="factory19" hidden>單廠手動</button><button id="toggle">斷電</button> <button id="boost">優先供電</button>
@@ -208,7 +212,7 @@ T2 解鎖自走砲、武裝直升機、潛水艇。T3 解鎖戰鬥機、航空�
 <label>資金<select id="funds17"><option value="750">$750</option><option value="1000">$1000</option><option value="1500">$1500</option><option value="2000">$2000</option></select></label>
 <small>摧毀 HQ 隨時獲勝。每個據點每秒 1 分，時間到先比積分，再比 HQ 耐久比例，相同則平手。</small></fieldset><b>AI 難度</b><div id="levels" class="levels"></div><div id="explain"></div><button id="launch">單人開戰 →</button><button id="host">雙人開房 · 使用所選地圖</button></div></div>
 <div id="ops"><button id="retry19" hidden>重新加入</button><div id="room"><button id="copy">複製邀請連結</button><input aria-label="邀請連結" readonly id="link" onclick="this.select()"></div>
-<article id="task20" hidden></article><div id="recon17"><canvas id="mini17" width="306" height="204" aria-label="戰術小地圖" title="選擇集結後可在小地圖插旗"></canvas><div id="intel17"></div></div><div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
+<article id="task20" hidden><div id="progress23"></div><div id="bar23"><i></i></div><div id="tip23"></div></article><div id="recon17"><canvas id="mini17" width="306" height="204" aria-label="戰術小地圖" title="選擇集結後可在小地圖插旗"></canvas><div id="intel17"></div></div><div class="funds"><b>01 ／ 後勤</b><strong id="cash"></strong><span id="power"></span></div>
 <div id="stats"></div><div id="help"></div>
 <section id="orders15"><b id="sides18"></b><button id="fire18"></button><div id="scope21"><button>全軍</button><button>陸軍</button><button>空軍</button><button>海軍</button><button id="link21">跟隨<br>全軍</button></div><div id="cmd15"><button>奪點</button><button>強攻</button><button>防守</button><button>集結</button><button>撤退</button></div><small id="hint15"></small><footer><button id="save15"></button><button id="audio15">音效 ／ 關</button></footer></section><div id="orders"><b>02 ／ 建設與增援</b>
 <div id="tabs" role="tablist" aria-label="指揮選單"></div>
@@ -1198,7 +1202,7 @@ $('room').hidden=solo
 $('pause').style.display=solo?'inline-block':'none'
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';render()}
 const id=guest?location.hash.slice(1):'ink-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-$('link').value=location.origin+location.pathname+'?v=22&play=1&map='+chosen+query17()+'#'+id
+$('link').value=location.origin+location.pathname+'?v=23&play=1&map='+chosen+query17()+'#'+id
 $('copy').disabled=true
 $('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value)}catch{if(!document.execCommand('copy'))return}$('copy').textContent='已複製'}
 let g,t,sel=[],q=[],start,end,live=false
@@ -1566,7 +1570,7 @@ function chart17(){
  }
  m.restore()
  const goal=g.rules.goal,secs=team=>Math.floor(g.hold[team]/10)
- setText('intel17',(g.rules.fog?'迷霧開':'迷霧關')+' · '+(g.rules.minutes?g.rules.minutes+' 分':'不限時')+'\n'+goals17[goal]+'\n我 '+g.score[t]+' ／ 敵 '+g.score[1-t]+' 分'+(goal===1?'\n守點 '+secs(t)+' ／ '+secs(1-t)+' 秒':'')+'\n'+(aiming?'點圖集結':'雷達 '+own(g,t,35).filter(u=>power(g,t).live.has(u.id)).length+' 座運作'))
+ setText('intel17',(g.rules.fog?'迷霧開':'迷霧關')+' · '+(g.rules.minutes?g.rules.minutes+' 分':'不限時')+'\n'+(g.mission?stages20[g.map][2]:goals17[goal])+'\n我 '+g.score[t]+' ／ 敵 '+g.score[1-t]+' 分'+(goal===1?'\n守點 '+secs(t)+' ／ '+secs(1-t)+' 秒':'')+'\n'+(aiming?'點圖集結':'雷達 '+own(g,t,35).filter(u=>power(g,t).live.has(u.id)).length+' 座運作'))
 }
 function underPointer(p){
  let hit=null,best=Infinity
@@ -2162,7 +2166,7 @@ function solo19(){
    btn.hidden=$('resume19').hidden=false
    btn.textContent=(slot==='manual'?'手動':'自動')+' ／ '+maps[w.map].name+' · '+levels[w.level]+' · '+clock19(w.tick)
    btn.title=new Date(saved.when).toLocaleString()+' · '+factions18[w.rules.sides[0]].name
-   btn.onclick=()=>{location.href=location.pathname+'?v=22&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
+   btn.onclick=()=>{location.href=location.pathname+'?v=23&play=1&solo=1&resume='+slot+'&map='+w.map+'&level='+w.level}
   }
  }
  if(!solo)return
@@ -2309,10 +2313,37 @@ function panel(focus){
  $('moveSite').disabled=!site||cd>0
  setText('moveSite',moving?'取消移動':cd?'移動 '+cd+'s':'移動')
 }
+function guide23(w){
+ const i=w.map,m=w.mission,b=w.batteries[0],held=w.flags.filter(f=>f.v===30).length
+ const remaining=w.rules.minutes*600-w.tick
+ let fraction=0,hint=''
+ if(i===0){
+  fraction=w.mined[0]/1300
+  hint=w.mined[0]>=1300?'補給達標，派陸軍奪點':!own(w,0,8).length?'先蓋精煉廠取得採礦車':own(w,0,4).length<3?'從陸軍選單補到三輛採礦車':'守住礦車回程路線'
+ }else if(i===1){
+  fraction=Math.max(...m.chain)/300
+  hint=fraction?'守住同一海點，失守重新計時':w.units.some(u=>!u.t&&ship(u))?'選海軍，再按奪點或集結至海點':'在岸邊蓋造船廠，派驅逐艦搶點'
+ }else if(i===2){
+  fraction=m.count/350
+  hint=held>=3?'守住三點，少於三點重新計時':'還差 '+(3-held)+' 點，試著從海上包抄'
+ }else if(i===3){
+  fraction=w.report[0].kills/18
+  const h=own(w,0,0)[0]
+  hint=h&&h.hp<h.max*.6?'選取 HQ 開啟維修，恢復到 60%':'保護 HQ，讓敵軍進入防禦塔射程'
+ }else{
+  fraction=m.count/300
+  hint=b.uses?(b.due>w.tick?'護盾即將生效':fraction?'守住 A 點，失守重新計時':'集結陸軍至中央 A 點'):
+   w.labs[0].tier<2?'先研發 T2，解鎖潮汐船塢':!own(w,0,41).length?'在岸邊建造潮汐船塢':w.labs[0].tier<3?'研發 T3，啟用護盾充能':!online18(w,0)?'讓潮汐船塢完工並供電':b.charge<charge18?'護盾充能還需 '+Math.ceil((charge18-b.charge)/10)+' 秒':'施放潮汐護盾，再守住 A 點'
+ }
+ $('task20').classList.toggle('urgent',remaining<=300&&w.win<0)
+ $('bar23').style.setProperty('--done',Math.min(100,100*fraction)+'%')
+ setText('progress23',stages20[i][0]+' ／ '+objective20(w)[1])
+ setText('tip23',w.win>=0?w.result:(remaining<=300?'剩 '+Math.ceil(remaining/10)+' 秒 · ':'')+hint)
+}
 function render(){
  if(lobby){preview();return}
  $('task20').hidden=!g.mission
- if(g.mission)setText('task20',stages20[g.map][0]+' ／ '+objective20(g)[1]+' · 剩 '+clock19(Math.max(0,g.rules.minutes*600-g.tick)))
+ if(g.mission)guide23(g)
  vision17=sight17(g,t)
  units17=vision17?g.units.filter(u=>vision17.seen.has(u.id)):g.units
  sel=sel.filter(id=>units17.some(u=>u.id===id))
@@ -2400,7 +2431,7 @@ function preview(){
  draw()
 }
 function records20(){try{return JSON.parse(localStorage.getItem('ink-front.stages'))||{}}catch{return {}}}
-function go20(i){location.href=location.pathname+'?v=22&play=1&solo=1&stage='+i}
+function go20(i){location.href=location.pathname+'?v=23&play=1&solo=1&stage='+i}
 function end20(){
  $('medal20').hidden=$('next20').hidden=true
  if(!g.mission||g.win!==0)return
@@ -2411,7 +2442,7 @@ function end20(){
  try{localStorage.setItem('ink-front.stages',JSON.stringify(all))}catch{msg+=' · 無法儲存'}
  $('medal20').hidden=false;setText('medal20',msg)
  $('next20').hidden=false;$('next20').textContent=i===4?'戰役手冊':'下一關'
- $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=22&book=1'}
+ $('next20').onclick=()=>{if(i<4)go20(i+1);else location.href='?v=23&book=1'}
 }
 solo19()
 if(lobby){
@@ -2426,7 +2457,7 @@ if(lobby){
    const btn=document.createElement('button')
    btn.textContent='繼續'+(type==='auto'?'自動':'手動')+'存檔 · '+clock19(saved.world.tick)+' ／ '+objective20(saved.world)[1]
    btn.title=new Date(saved.when).toLocaleString()
-   btn.onclick=()=>{location.href=location.pathname+'?v=22&play=1&solo=1&resume='+slot+'&map='+i}
+   btn.onclick=()=>{location.href=location.pathname+'?v=23&play=1&solo=1&resume='+slot+'&map='+i}
    box.appendChild(btn)
   }
   setText('deploy20',box.children.length?'重新出發 →':'接受任務 →')
@@ -2464,7 +2495,7 @@ if(lobby){
  })
  levels.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{level=i;preview()};$('levels').appendChild(el)})
  if(params.has('book'))$('story20').click()
- let go=ai=>location.href=location.pathname+'?v=22&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
+ let go=ai=>location.href=location.pathname+'?v=23&play=1&map='+chosen+query17()+(ai?'&solo=1&level='+level:'')
  $('launch').onclick=()=>go(true);$('host').onclick=()=>go(false)
 }
 render()
