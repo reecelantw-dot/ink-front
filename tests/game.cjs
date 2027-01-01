@@ -186,11 +186,11 @@ let els={},document={getElementById:id=>els[id]||(els[id]=el()),querySelector:()
 const result=network(html)
 if(!result[0]||!result[2])throw Error('rematch')
 console.log('PASS multiplayer commands, fog, resync, reconnect and rematch')
-test('campaign deadlines, interrupted control and five objectives',`return stages20.map((_,i)=>{
+test('campaign deadlines, interrupted control and seven objectives',`return stages20.map((_,i)=>{
 let g=setup20(i);g.tick=g.rules.minutes*600;finish17(g);if(g.win!==1)throw Error('timeout')
 g=setup20(i);g.mined[0]=1300;g.report[0].kills=18;g.batteries[0].uses=1
 if([1,2,4].includes(i)){g.flags.forEach(f=>f.v=30);finish17(g);g.flags.forEach(f=>f.v=0);finish17(g);if(g.mission.count||g.mission.chain.some(Boolean))throw Error('lost')}
-g.flags.forEach(f=>f.v=30);while(g.win<0&&g.tick<500){g.tick++;finish17(g)}return [g.win,g.tick]})`,r=>JSON.stringify(r)==='[[0,1],[0,300],[0,350],[0,1],[0,300]]')
+g.flags.forEach(f=>f.v=30);while(g.win<0&&g.tick<500){g.tick++;finish17(g)}return [g.win,g.tick]})`,r=>JSON.stringify(r)==='[[0,1],[0,300],[0,350],[0,1],[0,300],[0,450],[0,400]]')
 test('branch commands and global override',`
  const g=game()
  order(g,0,{branch:1,mode:2})
@@ -218,3 +218,27 @@ test('bounded graph samples with final score',`
  const h=g.history24
  return h.length<=361&&h[0][0]===0&&h.at(-1)[0]===150000&&h.at(-1)[2]===650&&h.every((r,i)=>!i||r[0]>h[i-1][0])
 `,Boolean)
+test('custom army caps for both sides',`return [15,30,45,60,999].map(cap=>{
+ const rules=rules17();rules.cap=cap
+ const g=game(0,1,rules),n=limit29(rules)
+ for(let t of [0,1]){
+ g.cash[t]=50000;add(g,t,5,160,180);add(g,t,6,160,245);add(g,t,6,210,245)
+ while(g.units.filter(u=>u.t===t&&army(u)).length<n-1)add(g,t,2,120,250)
+ produce(g,t);for(const f of own(g,t,6))f.cool=0
+ if(reason(g,t,2)!=='已滿')throw Error('manual')
+ order(g,t,{build:2});produce(g,t)
+ if(g.units.filter(u=>u.t===t&&army(u)).length!==n)throw Error('cap')
+ }
+ return n
+})`,r=>r.join()==='15,30,45,60,30')
+test('relay checkpoints and naval score persist',`
+ let g=setup20(5)
+ g.flags[0].v=30;for(let i=0;i<160;i++)finish17(g)
+ g.flags[4].v=30;finish17(g);g.flags[4].v=0;finish17(g)
+ if(g.mission.count!==150)return false
+ g=setup20(6);g.flags[2].v=g.flags[3].v=30
+ for(let i=0;i<100;i++)finish17(g)
+ g.flags.forEach(f=>f.v=0);finish17(g)
+ return g.mission.count===200
+`,Boolean)
+test('new maps connect islands, deposits and sea lanes',`return [5,6].map(i=>{let g=game(i),m=maps[i];return [m.name,...[false,true].map(sea=>{let nav=mesh(g,sea),targets=g.flags.filter(f=>f.sea===sea);if(!sea)targets.push(...m.isles.slice(0,2),...g.ore);else targets.push({x:510,y:20},{x:510,y:656});return targets.map(f=>[passable(m,sea,f),nav.nearest(f).region])})]})`,r=>r.every(([,land,water])=>[land,water].every(path=>path.every(([open,region])=>open&&region===path[0][1]))))
